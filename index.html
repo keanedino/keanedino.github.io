@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dino Dash — The Cactus Runner With 3 Lives</title>
+<meta name="description" content="Jump the cacti and duck the birds in a pixel dinosaur runner — with extra lives." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+/* ================= COLOURS ================= */
+:root {
+  --background: oklch(0.95 0.028 84);
+  --foreground: oklch(0.27 0.03 50);
+  --card: oklch(0.975 0.018 85);
+  --primary: oklch(0.6 0.17 36);
+  --primary-foreground: oklch(0.98 0.012 85);
+  --muted: oklch(0.91 0.03 80);
+  --muted-foreground: oklch(0.5 0.035 55);
+  --accent: oklch(0.84 0.13 82);
+  --destructive: oklch(0.577 0.245 27.325);
+  --font-display: "Press Start 2P", ui-monospace, monospace;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  /* game canvas */
+  --game-sky: oklch(0.975 0.02 86);
+  --game-ink: oklch(0.3 0.03 50);
+  --game-cloud: oklch(0.89 0.03 80);
+  --game-sun: oklch(0.87 0.12 82);
+  --game-heart: oklch(0.6 0.17 36);
+  --game-heart-lost: oklch(0.85 0.03 75);
+  --game-night-sky: oklch(0.24 0.045 265);
+  --game-night-ink: oklch(0.92 0.03 85);
+  --game-night-cloud: oklch(0.34 0.045 265);
+  --game-moon: oklch(0.94 0.05 92);
+  --game-star: oklch(0.92 0.03 92);
+  --game-gem: oklch(0.62 0.15 185);
+  --game-gem-shine: oklch(0.85 0.1 180);
+  --game-donut: oklch(0.72 0.11 65);
+  --game-donut-icing: oklch(0.74 0.17 355);
+  --game-donut-sprinkle: oklch(0.97 0.02 90);
+
+  /* skins */
+  --skin-classic: var(--game-ink);
+  --skin-classic-accent: var(--game-ink);
+  --skin-leaf: oklch(0.6 0.15 145);
+  --skin-leaf-accent: oklch(0.6 0.15 145);
+  --skin-baby: oklch(0.85 0.08 350);
+  --skin-baby-accent: oklch(0.7 0.13 230);
+  --skin-shades: oklch(0.68 0.15 350);
+  --skin-shades-accent: oklch(0.22 0.02 270);
+  --skin-ninja: oklch(0.45 0.03 265);
+  --skin-ninja-accent: oklch(0.6 0.21 25);
+  --skin-royal: oklch(0.5 0.17 300);
+  --skin-royal-accent: oklch(0.82 0.15 85);
+  --skin-ghost: oklch(0.88 0.05 210);
+  --skin-ghost-accent: oklch(0.85 0.14 195);
+  --skin-phoenix: oklch(0.66 0.21 40);
+  --skin-phoenix-accent: oklch(0.85 0.17 85);
+  --skin-phoenix-wing: oklch(0.56 0.22 28);
+  --skin-onid: var(--game-ink);
+  --skin-onid-accent: oklch(0.72 0.19 350);
+  --skin-caseoh: oklch(0.62 0.12 55);
+  --skin-caseoh-accent: oklch(0.86 0.07 75);
+  --taco-shell: oklch(0.84 0.14 88);
+  --taco-lettuce: oklch(0.68 0.18 140);
+  --taco-tomato: oklch(0.6 0.21 28);
+  --caseoh-sweat: oklch(0.62 0.16 240);
+  --hotdog-bun: oklch(0.78 0.11 70);
+  --hotdog-sausage: oklch(0.55 0.17 30);
+  --hotdog-mustard: oklch(0.88 0.17 98);
+  --game-blast-core: oklch(0.95 0.12 95);
+  --game-blast-fire: oklch(0.78 0.18 65);
+  --game-blast-hot: oklch(0.62 0.22 32);
+  --game-blast-smoke: oklch(0.55 0.02 60);
+  --skin-gamer: oklch(0.48 0.08 255);
+  --skin-gamer-accent: oklch(0.7 0.2 330);
+  --skin-gamer-1: oklch(0.65 0.24 25);
+  --skin-gamer-2: oklch(0.8 0.2 140);
+  --skin-gamer-3: oklch(0.65 0.2 250);
+  --skin-gamer-4: oklch(0.7 0.24 330);
+  --console-case: oklch(0.3 0.02 260);
+  --console-screen: oklch(0.85 0.17 150);
+  --skin-musician: oklch(0.42 0.05 290);
+  --skin-musician-accent: oklch(0.6 0.22 25);
+  --guitar-body: oklch(0.6 0.22 25);
+  --guitar-neck: oklch(0.42 0.07 55);
+  --note-1: oklch(0.7 0.2 330);
+  --note-2: oklch(0.82 0.16 85);
+  --note-3: oklch(0.72 0.17 160);
+  --note-4: oklch(0.68 0.17 250);
+  --note-5: oklch(0.7 0.2 30);
+  --skin-unemployed: oklch(0.6 0.06 130);
+  --skin-unemployed-accent: oklch(0.38 0.06 50);
+  --skin-unemployed-robe: oklch(0.72 0.08 230);
+  --mug: oklch(0.95 0.01 90);
+  --coffee: oklch(0.4 0.07 50);
+  --steam: oklch(0.85 0.01 250);
+  --job-paper: oklch(0.98 0.005 95);
+  --job-line: oklch(0.7 0.02 250);
+  --job-ink: oklch(0.25 0.02 260);
+  --job-stamp: oklch(0.58 0.21 27);
+  --job-board: oklch(0.58 0.1 60);
+  --job-clip: oklch(0.72 0.02 250);
+  --game-bubble: oklch(0.99 0.005 90);
+  --game-bubble-ink: oklch(0.2 0.02 60);
+  --skin-all: oklch(0.65 0.22 25);
+  --skin-all-accent: oklch(0.82 0.15 85);
+  --skin-all-1: oklch(0.63 0.23 25);
+  --skin-all-2: oklch(0.75 0.17 65);
+  --skin-all-3: oklch(0.88 0.17 100);
+  --skin-all-4: oklch(0.7 0.19 145);
+  --skin-all-5: oklch(0.62 0.17 245);
+  --skin-all-6: oklch(0.55 0.22 300);
+
+  /* gem vault */
+  --vault-bg: oklch(0.2 0.06 300);
+  --vault-brick: oklch(0.25 0.07 302);
+  --vault-brick-shine: oklch(0.3 0.08 302);
+  --vault-mortar: oklch(0.15 0.05 300);
+  --vault-glow: oklch(0.74 0.17 312);
+  --vault-ink: oklch(0.95 0.03 310);
+  --vault-muted: oklch(0.78 0.06 305);
+  --vault-case: oklch(0.9 0.04 300);
+  --vault-stone: oklch(0.4 0.05 295);
+  --vault-stone-top: oklch(0.55 0.05 295);
+  --vault-bulb: oklch(0.88 0.14 90);
+}
+
+/* ================= PAGE ================= */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+}
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+input { font: inherit; }
+.display { font-family: var(--font-display); }
+.muted { color: var(--muted-foreground); }
+svg.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.px { shape-rendering: crispEdges; display: block; }
+
+main {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 3rem 1rem;
+}
+.title { text-align: center; margin-bottom: 2.5rem; }
+.title h1 { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.25; margin: 0; font-weight: 400; }
+.title p { margin: 1rem 0 0; font-size: .875rem; color: var(--muted-foreground); }
+.game-wrap { width: 100%; max-width: 56rem; }
+footer.keys { margin-top: 2rem; display: flex; gap: 2rem; font-size: .75rem; color: var(--muted-foreground); }
+
+/* show on desktop only / mobile only */
+@media (max-width: 767px) { .desk { display: none !important; } }
+@media (min-width: 768px) {
+  .mob { display: none !important; }
+  .title h1 { font-size: 2.25rem; }
+}
+
+/* ================= HUD ================= */
+.hud {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem; font-family: var(--font-display); font-size: .75rem;
+}
+@media (min-width: 768px) { .hud { font-size: .875rem; } }
+.hud-right { display: flex; align-items: center; gap: 1.25rem; }
+.hud-item { display: flex; align-items: center; gap: .375rem; }
+.hearts { display: flex; align-items: center; gap: .5rem; }
+.heart { width: 24px; height: 20px; }
+@media (min-width: 768px) { .heart { width: 28px; height: 24px; } }
+.heart.on { color: var(--game-heart); }
+.heart.off { color: var(--game-heart-lost); animation: heart-lost .5s steps(5) both; }
+@keyframes heart-lost { 0% { transform: scale(1); color: var(--game-heart); } 40% { transform: scale(1.4); color: var(--game-heart); } 100% { transform: scale(1); } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+.blink { animation: blink 1.1s steps(1) infinite; }
+
+/* ================= BUTTONS ================= */
+.pixel-frame { border: 3px solid var(--foreground); box-shadow: 6px 6px 0 0 var(--foreground); }
+.btn-pixel {
+  font-family: var(--font-display); font-size: .75rem; padding: .85rem 1.25rem;
+  background: var(--card); color: var(--foreground);
+  border: 3px solid var(--foreground); box-shadow: 4px 4px 0 0 var(--foreground);
+  transition: transform 60ms steps(1), box-shadow 60ms steps(1);
+}
+.btn-pixel:hover { background: var(--accent); }
+.btn-pixel:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--foreground); }
+.btn-pixel-primary, .btn-pixel-primary:hover { background: var(--primary); color: var(--primary-foreground); }
+.btn-pixel-gem, .btn-pixel-gem:hover { background: var(--game-gem); color: var(--primary-foreground); }
+.btn-pixel-primary:hover, .btn-pixel-gem:hover { filter: brightness(1.08); }
+.btn-pixel:disabled { opacity: .45; cursor: not-allowed; filter: none; transform: none; box-shadow: 4px 4px 0 0 var(--foreground); }
+.btn-pixel-icon { padding: .45rem; line-height: 0; }
+.btn-pixel-compact { font-size: .45rem; padding: .4rem .5rem; }
+@media (min-width: 768px) { .btn-pixel-compact { font-size: .75rem; padding: .85rem 1.25rem; } }
+.btn-row { display: flex; align-items: center; gap: .5rem; }
+.link-btn { text-decoration: underline; text-underline-offset: 4px; font-family: var(--font-display); }
+.key-cap {
+  font-family: var(--font-display); font-size: .6rem; padding: .2rem .4rem;
+  border: 2px solid var(--foreground); box-shadow: 2px 2px 0 0 var(--foreground); background: var(--card);
+}
+
+/* ================= SETTINGS ================= */
+.settings-panel {
+  position: absolute; right: 0; top: 100%; z-index: 20; margin-top: .75rem; width: 16rem;
+  background: var(--card); border: 3px solid var(--foreground); box-shadow: 6px 6px 0 0 var(--foreground);
+  padding: 1rem 1.1rem; font-family: var(--font-mono);
+}
+.settings-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+.settings-row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1.5rem; padding: .5rem 0; }
+.settings-row .lbl { display: flex; align-items: center; gap: .75rem; font-family: var(--font-display); font-size: .65rem; }
+.pixel-switch {
+  font-family: var(--font-display); font-size: .6rem; min-width: 3.4rem; text-align: center; padding: .35rem .5rem;
+  border: 2px solid var(--foreground); background: var(--muted); color: var(--muted-foreground);
+}
+.pixel-switch.on { background: var(--primary); color: var(--primary-foreground); }
+.settings-panel .btn-pixel { margin-top: 1rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.settings-panel .tip { margin: .75rem 0 0; font-size: 11px; color: var(--muted-foreground); }
+
+/* ================= GAME FRAME ================= */
+.game-frame {
+  position: relative; overflow: hidden; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: var(--game-sky); color: var(--foreground); transition: color 1.2s steps(6);
+}
+.game-frame[data-night] { color: var(--game-night-ink); }
+canvas#game { display: block; width: 100%; height: auto; aspect-ratio: 640 / 180; image-rendering: pixelated; }
+.overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .5rem; padding: .5rem;
+  background: color-mix(in oklch, var(--game-sky) 70%, transparent);
+}
+.game-frame[data-night] .overlay { background: color-mix(in oklch, var(--game-night-sky) 70%, transparent); }
+.overlay .om { color: var(--muted-foreground); }
+.game-frame[data-night] .overlay .om { color: color-mix(in oklch, var(--game-night-ink) 70%, transparent); }
+@media (min-width: 768px) { .overlay { gap: 1rem; } }
+.big-text { font-family: var(--font-display); font-size: .875rem; margin: 0; }
+@media (min-width: 768px) { .big-text { font-size: 1.5rem; } }
+.small-text { font-family: var(--font-display); font-size: 8px; margin: 0; }
+@media (min-width: 768px) { .small-text { font-size: .75rem; } }
+.tiny-row { display: flex; align-items: center; gap: .75rem; font-family: var(--font-display); font-size: 7px; }
+@media (min-width: 768px) { .tiny-row { font-size: 10px; } }
+
+/* mode select */
+.mode-row { display: flex; width: 100%; max-width: 56rem; align-items: stretch; justify-content: center; gap: .5rem; }
+@media (min-width: 768px) { .mode-row { gap: 1rem; } }
+.mode-card {
+  flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
+  padding: .5rem .35rem; background: var(--card); color: var(--foreground);
+  border: 3px solid var(--foreground); box-shadow: 4px 4px 0 0 var(--foreground);
+  transition: transform 60ms steps(1), box-shadow 60ms steps(1);
+}
+@media (min-width: 768px) { .mode-card { padding: 1rem .75rem; } }
+.mode-card:hover { background: var(--accent); }
+.mode-card:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--foreground); }
+.mode-card.active, .mode-card.active:hover { background: var(--primary); color: var(--primary-foreground); }
+.mode-card .short { font-family: var(--font-display); font-size: 7px; line-height: 1.6; }
+.mode-card .long { font-family: var(--font-display); font-size: 10px; line-height: 1.6; }
+.mode-card .hint { font-size: 11px; }
+.mode-card .hi { font-family: var(--font-display); font-size: 8px; opacity: .7; }
+
+/* AI setup */
+.ai-setup { overflow-y: auto; }
+.ai-setup form { display: flex; width: 100%; max-width: 36rem; align-items: center; gap: .5rem; }
+.ai-setup input {
+  min-width: 0; border: 2px solid var(--foreground); background: var(--card); color: var(--foreground);
+  padding: .25rem .5rem; font-size: 11px;
+}
+.ai-setup form input { flex: 1; }
+.ai-grid { display: grid; width: 100%; max-width: 36rem; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.ai-grid label { display: flex; flex-direction: column; gap: .25rem; }
+.ai-grid span { font-family: var(--font-display); font-size: 7px; }
+@media (min-width: 768px) { .ai-setup input { font-size: .875rem; } .ai-grid span { font-size: 9px; } }
+.ai-note { max-width: 36rem; text-align: center; font-size: 11px; margin: 0; }
+.err { color: var(--destructive); }
+
+/* voice meter */
+.voice-meter {
+  margin-bottom: .75rem; display: grid; gap: .25rem 1rem; border: 2px solid var(--foreground);
+  background: var(--card); padding: .5rem .75rem;
+}
+@media (min-width: 640px) { .voice-meter { grid-template-columns: 1fr 1fr; } }
+.vm-row { display: flex; align-items: center; gap: .5rem; font-family: var(--font-display); font-size: 8px; }
+.vm-label { width: 6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; }
+.vm-bar { position: relative; height: 10px; flex: 1; border: 1px solid var(--foreground); background: var(--background); }
+.vm-fill { height: 100%; background: var(--muted-foreground); transition: width .1s; }
+.vm-fill.active { background: var(--primary); }
+.vm-line { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--foreground); }
+.vm-pct { width: 2rem; text-align: right; }
+
+/* mobile buttons */
+.mobile-controls { margin-top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.mobile-controls .btn-pixel { padding: 1.25rem; touch-action: none; }
+
+/* ================= GEM VAULT (SHOP) ================= */
+.vault {
+  position: fixed; inset: 0; z-index: 50; overflow-y: auto;
+  background: var(--vault-bg); color: var(--vault-ink); animation: vault-in 240ms steps(4) both;
+}
+.vault[hidden] { display: none; }
+@keyframes vault-in { from { opacity: 0; } to { opacity: 1; } }
+.vault-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vault-glow { position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, color-mix(in oklch, var(--vault-glow) 32%, transparent) 0%, transparent 62%); }
+.sparkle { position: fixed; width: 12px; height: 12px; color: var(--vault-glow); pointer-events: none; animation: blink 1.1s steps(1) infinite; }
+.vault-inner { position: relative; display: flex; min-height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 2rem 1rem; }
+.vault-marquee {
+  width: 100%; max-width: 28rem; text-align: center;
+  background: var(--vault-mortar); border: 3px solid var(--vault-glow);
+  box-shadow: 6px 6px 0 0 var(--vault-mortar), 0 0 24px color-mix(in oklch, var(--vault-glow) 45%, transparent);
+}
+.vault-marquee h2 { font-family: var(--font-display); font-size: 1rem; font-weight: 400; margin: 0; }
+@media (min-width: 768px) { .vault-marquee h2 { font-size: 1.25rem; } }
+.vault-marquee p { margin: .5rem 0 0; display: flex; align-items: center; justify-content: center; gap: .5rem; font-family: var(--font-display); font-size: 10px; color: var(--vault-muted); }
+.vault-bulbs { height: 6px; margin: 4px 6px; background: repeating-linear-gradient(to right, var(--vault-bulb) 0 6px, transparent 6px 12px); animation: vault-bulbs .8s steps(1) infinite; }
+.vault-bulbs.alt { animation-delay: .4s; }
+@keyframes vault-bulbs { 50% { background-position: 6px 0; } }
+.vault-grid { list-style: none; margin: 0; padding: 0; display: grid; width: 100%; max-width: 42rem; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; }
+@media (min-width: 640px) { .vault-grid { grid-template-columns: repeat(3, 1fr); } }
+.vault-grid li { display: flex; flex-direction: column; align-items: center; }
+.vault-case {
+  display: flex; align-items: flex-end; justify-content: center; width: 100%; max-width: 9rem;
+  padding: .9rem .5rem .5rem; background: color-mix(in oklch, var(--vault-case) 92%, transparent);
+  border: 3px solid var(--vault-mortar); border-bottom: none;
+}
+.vault-case.equipped { border-color: var(--vault-glow); box-shadow: 0 0 18px color-mix(in oklch, var(--vault-glow) 60%, transparent); }
+.vault-case svg { height: 3.5rem; width: auto; }
+@media (min-width: 768px) { .vault-case svg { height: 4rem; } }
+.vault-pedestal {
+  display: flex; flex-direction: column; align-items: center; gap: .5rem; width: 100%; max-width: 10rem;
+  padding: .6rem .4rem .7rem; background: var(--vault-stone); border: 3px solid var(--vault-mortar);
+  border-top: 6px solid var(--vault-stone-top); box-shadow: 4px 4px 0 0 var(--vault-mortar);
+}
+.vault-pedestal .name { font-family: var(--font-display); font-size: 9px; margin: 0; }
+.vault-pedestal .perk { font-family: var(--font-display); font-size: 8px; line-height: 1.6; color: var(--vault-glow); text-align: center; margin: 0; }
+.vault-pedestal .tag { font-family: var(--font-display); font-size: 9px; padding: .375rem 0; display: flex; align-items: center; gap: .375rem; }
+.vault-pedestal .btn-pixel { font-size: 9px; padding: .375rem .75rem; display: flex; align-items: center; gap: .375rem; }
+.vault-foot { display: flex; flex-direction: column; align-items: center; gap: .75rem; }
+.vault-foot p { text-align: center; font-size: 11px; color: var(--vault-muted); margin: 0; max-width: 40rem; }
+</style>
+</head>
+<body>
+<main>
+  <header class="title">
+    <h1>DINO DASH</h1>
+    <p>Same desert. Same cacti. Extra lives this time.</p>
+  </header>
+
+  <div class="game-wrap">
+    <div class="hud">
+      <div class="hearts" id="hearts" role="img"></div>
+      <div class="hud-right">
+        <span class="desk muted" id="hudMode">MEDIUM</span>
+        <span class="hud-item muted" id="hudHeard" hidden></span>
+        <span class="hud-item" id="hudGems"></span>
+        <span class="hud-item" id="hudDonuts" hidden></span>
+        <span class="desk muted" id="hudBest">HI 00000</span>
+        <span id="score">00000</span>
+        <button type="button" class="btn-pixel btn-pixel-icon" id="shopBtn" aria-label="Skin shop"></button>
+        <button type="button" class="btn-pixel btn-pixel-icon" id="settingsBtn" aria-label="Settings"></button>
+      </div>
+      <div class="settings-panel" id="settings" role="dialog" aria-label="Settings" hidden></div>
+    </div>
+
+    <div class="voice-meter" id="voiceMeter" hidden></div>
+
+    <div class="game-frame pixel-frame" id="frame">
+      <canvas id="game"></canvas>
+      <div id="overlay"></div>
+    </div>
+
+    <div class="mobile-controls mob">
+      <button type="button" class="btn-pixel" id="duckBtn">DUCK</button>
+      <button type="button" class="btn-pixel btn-pixel-primary" id="jumpBtn">JUMP</button>
+    </div>
+  </div>
+
+  <footer class="keys desk">
+    <span><kbd class="key-cap">SPACE</kbd> / <kbd class="key-cap">↑</kbd> jump</span>
+    <span><kbd class="key-cap">↓</kbd> duck</span>
+    <span><kbd class="key-cap">P</kbd> pause</span>
+    <span>Hold jump to leap higher</span>
+  </footer>
+</main>
+
+<div class="vault" id="vault" role="dialog" aria-modal="true" aria-label="Gem vault skin shop" hidden></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   DINO DASH — single-file version
+   Sections: 1 engine (game rules)  2 sprites  3 skins  4 sound
+             5 voice control  6 drawing  7 page / UI  8 game loop
+   ===================================================================== */
+
+/* =========================== 1. ENGINE ============================== */
+const G = (() => {
+  const GAME_WIDTH = 640, GAME_HEIGHT = 180, GROUND_Y = 160, DINO_X = 48, PX = 2;
+  const INVINCIBLE_MS = 1500;
+  const DINO_RUN_SIZE = { w: 40, h: 38 };
+  const DINO_DUCK_SIZE = { w: 56, h: 22 };
+  const GRAVITY = 2600, JUMP_VELOCITY = 660, SHORT_HOP_VELOCITY = 340, AIR_JUMP_VELOCITY = 540;
+  const MAX_HEIGHT = GROUND_Y - DINO_RUN_SIZE.h - 2;
+  const MIN_JUMP_HEIGHT = 42, FAST_FALL = 4200, SCORE_RATE = 0.025;
+  const REVIVE_COST = 10, REVIVE_INVINCIBLE_MS = 2000, GEM_SIZE = 16;
+  const GHOST_NIGHT_SPEED = 1.25, GHOST_DAYBREAK_GRACE_MS = 5000;
+  const DONUT_SIZE = 16, SLAM_CRUSH = 5, SLAM_RANGE = 320;
+  const DASH_DISTANCE = 110, DASH_SAFE_MS = 500, DASH_COOLDOWN_MS = 4000;
+  const WAVE_SPEED = 900, WAVE_RANGE = 600, BLAST_COOLDOWN_MS = 5000;
+  const INTERVIEW_SAFE_MS = 1500, INTERVIEW_COOLDOWN_MS = 5000;
+  const MAX_SPEED_SCORE = 800, CASEOH_MAX_SPEED_SCORE = 500;
+  const DAY_NIGHT_PHASE_MS = 30000;
+
+  const DIFFICULTIES = {
+    easy:      { lives: 4, gems: false, startSpeed: 270, maxSpeed: 620, gapMin: 0.95, gapRange: 0.8,  birdMinScore: 600, maxCactusGroup: 2 },
+    medium:    { lives: 3, gems: false, startSpeed: 330, maxSpeed: 820, gapMin: 0.75, gapRange: 0.7,  birdMinScore: 250, maxCactusGroup: 3 },
+    hard:      { lives: 2, gems: false, startSpeed: 400, maxSpeed: 980, gapMin: 0.62, gapRange: 0.55, birdMinScore: 100, maxCactusGroup: 3 },
+    challenge: { lives: 3, gems: true,  startSpeed: 370, maxSpeed: 920, gapMin: 0.7,  gapRange: 0.6,  birdMinScore: 150, maxCactusGroup: 3 },
+    // voice control is slower than a key press, so AI mode is gentler
+    ai:        { lives: 3, gems: false, startSpeed: 240, maxSpeed: 560, gapMin: 1.15, gapRange: 0.8,  birdMinScore: 400, maxCactusGroup: 2 },
+  };
+
+  const CACTUS_UNIT = { "cactus-small": { w: 12, h: 26 }, "cactus-large": { w: 18, h: 38 } };
+  const CACTUS_GAP = 2;
+  const DINO_OBSTACLE_UNIT = { "cactus-small": { w: 24, h: 23 }, "cactus-large": { w: 32, h: 30 } };
+  const MAX_DINO_PACK = 2;
+
+  const airJumpsFor = (difficulty, skinAirJumps) => Math.max(skinAirJumps, difficulty === "ai" ? 1 : 0);
+  const speedRamp = (score, capScore = MAX_SPEED_SCORE) => Math.min(1, Math.max(0, score) / capScore);
+  function speedForScore(difficulty, score, capScore = MAX_SPEED_SCORE) {
+    const cfg = DIFFICULTIES[difficulty];
+    return cfg.startSpeed + speedRamp(score, capScore) * (cfg.maxSpeed - cfg.startSpeed);
+  }
+
+  function createGame(difficulty = "medium", lives = DIFFICULTIES[difficulty].lives) {
+    return {
+      difficulty, status: "ready", lives, time: 0, invincibleUntil: 0, score: 0,
+      speed: DIFFICULTIES[difficulty].startSpeed, distance: 0, nextSpawnIn: 320,
+      dino: { height: 0, vy: 0, ducking: false, jumpHeld: false, airJumps: 0 },
+      obstacles: [], gems: [], gemsCollected: 0, maxAirJumps: 0, invincibleMs: INVINCIBLE_MS,
+      ghostAtNight: false, scale: 1, sleepsAtNight: false, rebirthsLeft: 0, rebirthLives: lives, rebirths: 0,
+      reverseRoles: false, donutsActive: false, donuts: [], donutsCollected: 0,
+      bellySlam: false, slams: 0, cactiCrushed: 0, lastBlasts: [], jumpPower: 1, speedCapScore: MAX_SPEED_SCORE,
+      glitchDash: false, dashReadyAt: 0, dashSafeUntil: 0, lastDashAt: -1, dashes: 0,
+      noteShields: 0, shieldsUsed: 0, chordBlast: false, blastReadyAt: 0, waves: [], chordBlasts: 0,
+      waveCrushed: 0, lastWaveHits: [], ghostInterview: false, interviewReadyAt: 0, interviewSafeUntil: 0, interviews: 0,
+    };
+  }
+
+  const startGame = (s) => { s.status = "running"; };
+  const isInvincible = (s) => s.time < s.invincibleUntil;
+  const isDuckPose = (s) => s.dino.ducking && s.dino.height === 0;
+  const pauseGame = (s) => { if (s.status === "running") s.status = "paused"; };
+  function resumeGame(s) { if (s.status === "paused") { s.status = "running"; s.dino.jumpHeld = false; } }
+
+  const isNight = (s) => Math.floor(s.time / DAY_NIGHT_PHASE_MS) % 2 === 1;
+  const isPhasing = (s) => s.ghostAtNight && isNight(s);
+  const isDaybreakGrace = (s) => s.time >= DAY_NIGHT_PHASE_MS && !isNight(s) && s.time % DAY_NIGHT_PHASE_MS < GHOST_DAYBREAK_GRACE_MS;
+  const isGhostGrace = (s) => s.ghostAtNight && isDaybreakGrace(s);
+  const isSleeping = (s) => s.sleepsAtNight && isNight(s);
+  const msUntilMorning = (s) => (isNight(s) ? DAY_NIGHT_PHASE_MS - (s.time % DAY_NIGHT_PHASE_MS) : 0);
+  const isGhostingInterview = (s) => s.time < s.interviewSafeUntil;
+  const cooldownProgress = (s, readyAt, cooldownMs) => Math.min(1, Math.max(0, 1 - (readyAt - s.time) / cooldownMs));
+
+  /** Returns true when the dino actually left the ground. */
+  function jump(s) {
+    const d = s.dino;
+    if (s.status !== "running" || d.ducking || isSleeping(s)) return false;
+    if (d.height === 0 && d.vy === 0) {
+      d.vy = JUMP_VELOCITY * s.jumpPower; d.jumpHeld = true; d.airJumps = 0;
+      return true;
+    }
+    if (d.airJumps < s.maxAirJumps) {
+      d.vy = Math.max(d.vy, AIR_JUMP_VELOCITY * s.jumpPower); d.jumpHeld = true; d.airJumps += 1;
+      return true;
+    }
+    return false;
+  }
+
+  const airborne = (s) => s.status === "running" && (s.dino.height > 0 || s.dino.vy > 0) && !isSleeping(s);
+
+  /** Gamer: teleport forward while airborne, blinking through obstacles. */
+  function glitchDash(s) {
+    if (!s.glitchDash || !airborne(s) || s.time < s.dashReadyAt) return false;
+    const reach = DINO_X + DINO_RUN_SIZE.w * s.scale + DASH_DISTANCE;
+    s.gems = s.gems.filter((g) => { if (g.x < reach) { s.gemsCollected += 1; return false; } return true; });
+    s.donuts = s.donuts.filter((d) => { if (d.x < reach) { s.donutsCollected += 1; return false; } return true; });
+    for (const o of s.obstacles) o.x -= DASH_DISTANCE;
+    for (const g of s.gems) g.x -= DASH_DISTANCE;
+    for (const d of s.donuts) d.x -= DASH_DISTANCE;
+    s.distance += DASH_DISTANCE;
+    s.score += DASH_DISTANCE * SCORE_RATE;
+    s.nextSpawnIn -= DASH_DISTANCE;
+    s.dashSafeUntil = s.time + DASH_SAFE_MS;
+    s.dashReadyAt = s.time + DASH_COOLDOWN_MS;
+    s.lastDashAt = s.time;
+    s.dashes += 1;
+    return true;
+  }
+
+  /** Musician: strum a chord while airborne — a soundwave wrecks obstacles ahead. */
+  function chordBlast(s) {
+    if (!s.chordBlast || !airborne(s) || s.time < s.blastReadyAt) return false;
+    const start = DINO_X + DINO_RUN_SIZE.w * s.scale;
+    s.waves.push({ x: start, start });
+    s.blastReadyAt = s.time + BLAST_COOLDOWN_MS;
+    s.chordBlasts += 1;
+    return true;
+  }
+
+  /** Unemployed: ghost the interview — phase through everything for a moment. */
+  function ghostInterview(s) {
+    if (!s.ghostInterview || !airborne(s) || s.time < s.interviewReadyAt) return false;
+    s.interviewSafeUntil = s.time + INTERVIEW_SAFE_MS;
+    s.interviewReadyAt = s.time + INTERVIEW_COOLDOWN_MS;
+    s.interviews += 1;
+    return true;
+  }
+
+  const releaseJump = (s) => { s.dino.jumpHeld = false; };
+  const setDuck = (s, ducking) => { s.dino.ducking = ducking; };
+
+  /** Remove one life. Phoenix/ALL come back to full lives once instead of dying. */
+  function applyHit(s) {
+    if (s.status !== "running" || isInvincible(s)) return false;
+    if (s.noteShields > 0) {
+      s.noteShields -= 1; s.shieldsUsed += 1; s.invincibleUntil = s.time + s.invincibleMs;
+      return false;
+    }
+    s.lives -= 1;
+    if (s.lives <= 0 && s.rebirthsLeft > 0) {
+      s.rebirthsLeft -= 1; s.rebirths += 1; s.lives = s.rebirthLives;
+      s.invincibleUntil = s.time + REVIVE_INVINCIBLE_MS;
+      s.obstacles = s.obstacles.filter((o) => o.x > DINO_X + 160);
+    } else if (s.lives <= 0) {
+      s.lives = 0; s.status = "over";
+    } else {
+      s.invincibleUntil = s.time + s.invincibleMs;
+    }
+    return true;
+  }
+
+  function dinoBox(s) {
+    const size = isDuckPose(s) ? DINO_DUCK_SIZE : DINO_RUN_SIZE;
+    const k = s.scale;
+    const top = GROUND_Y - s.dino.height - size.h * k;
+    return { x: DINO_X + 6 * k, y: top + 4 * k, w: (size.w - 14) * k, h: (size.h - 8) * k };
+  }
+  const donutBox = (d) => ({ x: d.x - 2, y: GROUND_Y - d.bottom - DONUT_SIZE - 2, w: DONUT_SIZE + 4, h: DONUT_SIZE + 4 });
+  const gemBox = (g) => ({ x: g.x - 2, y: GROUND_Y - g.bottom - GEM_SIZE - 2, w: GEM_SIZE + 4, h: GEM_SIZE + 4 });
+  function obstacleBox(o) {
+    const i = Math.min(3, o.w / 4, o.h / 4);
+    return { x: o.x + i, y: GROUND_Y - o.bottom - o.h + i, w: o.w - 2 * i, h: o.h - 2 * i };
+  }
+  const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+  function groundUnit(o) {
+    const kind = o.kind === "bird" ? "cactus-small" : o.kind;
+    return o.looks ? DINO_OBSTACLE_UNIT[kind] : CACTUS_UNIT[kind];
+  }
+
+  /** CaseOh landing: crush up to SLAM_CRUSH cacti near the dino. */
+  function bellySlam(s) {
+    const center = DINO_X + (DINO_RUN_SIZE.w * s.scale) / 2;
+    const near = s.obstacles
+      .filter((o) => o.kind !== "bird" && Math.abs(o.x + o.w / 2 - center) <= SLAM_RANGE)
+      .sort((a, b) => Math.abs(a.x + a.w / 2 - center) - Math.abs(b.x + b.w / 2 - center));
+    let left = SLAM_CRUSH;
+    const gone = new Set();
+    const blasts = [{ x: center, y: 0 }];
+    for (const o of near) {
+      if (left <= 0) break;
+      const take = Math.min(o.count, left);
+      left -= take;
+      const unit = groundUnit(o);
+      for (let i = o.count - take; i < o.count; i++) {
+        blasts.push({ x: o.x + (i * (unit.w + CACTUS_GAP) + unit.w / 2) * s.scale, y: (unit.h * s.scale) / 2 });
+      }
+      if (take >= o.count) gone.add(o);
+      else {
+        o.count -= take;
+        o.w = (o.count * unit.w + (o.count - 1) * CACTUS_GAP) * s.scale;
+        if (o.looks) o.looks = o.looks.slice(0, o.count);
+      }
+    }
+    s.obstacles = s.obstacles.filter((o) => !gone.has(o));
+    const crushed = SLAM_CRUSH - left;
+    s.slams += 1; s.cactiCrushed += crushed; s.lastBlasts = blasts;
+    return crushed;
+  }
+
+  /** Bring a finished run back with 1 life. */
+  function revive(s) {
+    if (s.status !== "over") return false;
+    s.status = "running"; s.lives = 1;
+    s.invincibleUntil = s.time + REVIVE_INVINCIBLE_MS;
+    s.obstacles = s.obstacles.filter((o) => o.x > DINO_X + 160);
+    s.dino = { height: 0, vy: 0, ducking: false, jumpHeld: false, airJumps: 0 };
+    return true;
+  }
+  function reviveWithGems(s, gems) {
+    if (gems < REVIVE_COST || s.status !== "over") return null;
+    revive(s);
+    return gems - REVIVE_COST;
+  }
+
+  function spawnObstacle(s, rng) {
+    const cfg = DIFFICULTIES[s.difficulty];
+    const k = s.scale;
+    if (s.score > cfg.birdMinScore && rng() < 0.25) {
+      const heights = [6, 28, 52];
+      return { kind: "bird", x: GAME_WIDTH + 10, bottom: heights[Math.floor(rng() * heights.length)] * k, w: 36 * k, h: 18 * k, count: 1 };
+    }
+    const kind = rng() < 0.45 ? "cactus-large" : "cactus-small";
+    let maxCount = Math.min(cfg.maxCactusGroup, s.speed > 520 ? 3 : s.speed > 400 ? 2 : 1);
+    if (s.reverseRoles) maxCount = Math.min(maxCount, MAX_DINO_PACK);
+    const count = 1 + Math.floor(rng() * maxCount);
+    const unit = s.reverseRoles ? DINO_OBSTACLE_UNIT[kind] : CACTUS_UNIT[kind];
+    const o = { kind, x: GAME_WIDTH + 10, bottom: 0, w: (count * unit.w + (count - 1) * CACTUS_GAP) * k, h: unit.h * k, count };
+    if (s.reverseRoles) o.looks = Array.from({ length: count }, () => Math.floor(rng() * 1000000));
+    return o;
+  }
+
+  /** Advance the game by dtMs. Returns true if the dino got hit. */
+  function step(s, dtMs, rng = Math.random) {
+    if (s.status !== "running") return false;
+    s.lastWaveHits = [];
+    const dt = Math.min(dtMs, 50) / 1000;
+    s.time += dt * 1000;
+    if (isSleeping(s)) {
+      s.dino.height = 0; s.dino.vy = 0; s.dino.airJumps = 0;
+      return false;
+    }
+    const cfg = DIFFICULTIES[s.difficulty];
+    s.speed = speedForScore(s.difficulty, s.score, s.speedCapScore);
+    const dx = s.speed * (isPhasing(s) ? GHOST_NIGHT_SPEED : 1) * dt;
+    s.distance += dx;
+    s.score += dx * SCORE_RATE;
+
+    const d = s.dino;
+    if (d.height > 0 || d.vy > 0) {
+      if (!d.jumpHeld && d.vy > SHORT_HOP_VELOCITY && d.height >= MIN_JUMP_HEIGHT) d.vy = SHORT_HOP_VELOCITY;
+      d.vy -= (GRAVITY + (d.ducking ? FAST_FALL : 0)) * dt;
+      d.height += d.vy * dt;
+      if (d.height > MAX_HEIGHT) { d.height = MAX_HEIGHT; d.vy = Math.min(d.vy, 0); }
+      if (d.height <= 0) {
+        d.height = 0; d.vy = 0; d.airJumps = 0;
+        if (s.bellySlam) bellySlam(s);
+      }
+    }
+
+    for (const o of s.obstacles) o.x -= dx;
+    s.obstacles = s.obstacles.filter((o) => o.x + o.w > -20);
+
+    s.nextSpawnIn -= dx;
+    if (s.nextSpawnIn <= 0) {
+      const o = spawnObstacle(s, rng);
+      s.obstacles.push(o);
+      s.nextSpawnIn = o.w + s.speed * (cfg.gapMin + rng() * cfg.gapRange);
+      const heights = [6, 40, 62];
+      if (cfg.gems && rng() < 0.6) {
+        s.gems.push({ x: o.x + (o.w + s.nextSpawnIn) / 2 - GEM_SIZE / 2, bottom: heights[Math.floor(rng() * heights.length)] });
+      } else if (cfg.gems && s.donutsActive && rng() < 0.6) {
+        s.donuts.push({ x: o.x + (o.w + s.nextSpawnIn) / 2 - DONUT_SIZE / 2, bottom: heights[Math.floor(rng() * heights.length)] });
+      }
+    }
+
+    for (const g of s.gems) g.x -= dx;
+    const db = dinoBox(s);
+    s.gems = s.gems.filter((g) => {
+      if (overlaps(db, gemBox(g))) { s.gemsCollected += 1; return false; }
+      return g.x + GEM_SIZE > -20;
+    });
+    for (const dn of s.donuts) dn.x -= dx;
+    s.donuts = s.donuts.filter((dn) => {
+      if (overlaps(db, donutBox(dn))) { s.donutsCollected += 1; return false; }
+      return dn.x + DONUT_SIZE > -20;
+    });
+
+    if (s.waves.length) {
+      for (const w of s.waves) w.x += WAVE_SPEED * dt;
+      const hit = new Set();
+      for (const o of s.obstacles) if (s.waves.some((w) => o.x < w.x && o.x + o.w > w.start)) hit.add(o);
+      for (const o of hit) s.lastWaveHits.push({ x: o.x + o.w / 2, y: o.bottom + o.h / 2 });
+      s.waveCrushed += hit.size;
+      s.obstacles = s.obstacles.filter((o) => !hit.has(o));
+      s.waves = s.waves.filter((w) => w.x - w.start < WAVE_RANGE);
+    }
+
+    if (!isInvincible(s) && s.time >= s.dashSafeUntil && !isGhostingInterview(s)) {
+      for (const o of s.obstacles) {
+        if (isPhasing(s) || isGhostGrace(s)) break;
+        if (overlaps(db, obstacleBox(o))) return applyHit(s);
+      }
+    }
+    return false;
+  }
+
+  return {
+    GAME_WIDTH, GAME_HEIGHT, GROUND_Y, DINO_X, PX, REVIVE_COST, GEM_SIZE, DONUT_SIZE,
+    DASH_SAFE_MS, DASH_COOLDOWN_MS, WAVE_RANGE, BLAST_COOLDOWN_MS, INTERVIEW_COOLDOWN_MS,
+    MAX_SPEED_SCORE, CASEOH_MAX_SPEED_SCORE, DIFFICULTIES, CACTUS_UNIT, CACTUS_GAP,
+    airJumpsFor, speedRamp, createGame, startGame, isInvincible, isDuckPose, pauseGame, resumeGame,
+    jump, glitchDash, chordBlast, ghostInterview, isGhostingInterview, cooldownProgress, releaseJump, setDuck,
+    reviveWithGems, groundUnit, step, isNight, isPhasing, isSleeping, msUntilMorning,
+  };
+})();
+
+/* =========================== 2. SPRITES ============================= */
+// "#" = filled pixel, anything else = transparent
+const S = (() => {
+  const SUN_A = ["........##........","....#.######.#....",".....########.....","....##########....","###.##########.###","....##########....",".....########.....","....#.######.#....","........##........"];
+  const SUN_B = ["...#....##....#...","......######......",".....########.....","....##########....",".##.##########.##.","....##########....",".....########.....","......######......","...#....##....#..."];
+  const DINO_TOP = [
+    "...........########.", "..........##.#######", "..........##########", "..........##########",
+    "..........##########", "..........#####.....", "..........########..", "#........#####......",
+    "#.......######......", "##.....#########....", "###...#######..#....", "#############.......",
+    "#############.......", ".###########........", "..#########.........", "...#######..........",
+  ];
+  const DINO_STAND = [...DINO_TOP, "....##..##..........", "....#....#..........", "....##...##........."];
+  const DINO_RUN_A = [...DINO_TOP, "....##..##..........", "....#....###........", "....##.............."];
+  const DINO_RUN_B = [...DINO_TOP, "....##..##..........", "....###..#..........", ".........##........."];
+  const GHOST_STAND = [...DINO_TOP, "...#.#.#.#..........", "....#...#...........", "...................."];
+  const GHOST_RUN_B = [...DINO_TOP, "....#.#.#.#.........", "...#...#............", "...................."];
+  const CACTUS_TOP = [
+    "........####........", ".......######.......", ".......######.......", ".......######...##..",
+    "..##...######...##..", "..##...######...##..", "..##...###########..", "..##...###########..",
+    "..###########.......", "..###########.......", ".......######.......", ".......######.......",
+    ".......######.......", ".......######.......", ".......######.......", ".......######.......",
+  ];
+  const CACTUS_STAND = [...CACTUS_TOP, ".......######.......", ".......######.......", ".......######......."];
+  const CACTUS_DUCK_A = [
+    ".....##...........##........", ".....##...........##........", ".....##...........##........",
+    "....######################..", "...########################.", "...########################.",
+    "...########################.", "....######################..",
+    "...########################.", "....######################..", "............................",
+  ];
+  const DUCK_TOP = [
+    "#...................########", "##......########...##.######", "###...#############.########",
+    "############################", ".#########################..", "..###############.#######...",
+    "...############.............", "....#########...............",
+  ];
+  const DINO_DUCK_A = [...DUCK_TOP, "....##...##.................", "....#.....###...............", "....##......................"];
+  const DINO_DUCK_B = [...DUCK_TOP, "....##...##.................", "....###...#.................", "..........##................"];
+  const GHOST_DUCK_A = [...DUCK_TOP, "....#.#.#.#.#...............", ".....#...#..................", "............................"];
+  const GHOST_DUCK_B = [...DUCK_TOP, ".....#.#.#.#.#..............", "....#...#...................", "............................"];
+  const BIRD_UP = ["......#...........","......##..........","..#...###.........",".##...####........","####..#####.......","##################","......###########.","........######....",".................."];
+  const BIRD_DOWN = ["..................","..#...............",".##...............","####..............","##################","......###########.","......######......","......####........","......##.........."];
+  const CLOUD = ["....######......", "..##########....", ".##############.", "################"];
+  const MOON = ["...####...", ".#####....", ".####.....", "####......", "####......", "####......", "####......", ".####.....", ".#####....", "...####..."];
+  const STARS = [[40,22],[92,48],[150,16],[210,64],[268,30],[330,14],[385,52],[440,26],[500,70],[612,20],[60,80],[600,88]];
+  const GEM = ["..####..", ".#....#.", "#......#", "########", ".#....#.", "..#..#..", "...##...", "........"];
+  const GEM_FILL = ["........", "..####..", ".######.", "........", "..####..", "...##...", "........", "........"];
+  const DUCK_HEAD_SHIFT = 9;
+  const ACCESSORIES = {
+    glasses: { col: 11, row: 1, rows: ["#########", ".###.###."] },
+    headband: { col: 7, row: 2, rows: ["#############", "##..........."] },
+    crown: { col: 11, row: -3, rows: ["#..#..#", "##.#.##", "#######"] },
+    pacifier: { col: 17, row: 5, rows: ["###", "..#"] },
+    flame: { col: 10, row: -3, rows: ["#...#...", "##.###.#", "########"] },
+    flower: { col: 9, row: -3, rows: [".#.", "###", ".#."] },
+    headset: { col: 10, row: -1, rows: [".########.", "....##....", "...####...", "...####...", "...####...", "......####"] },
+    bedhead: { col: 10, row: -3, rows: ["##....#...", ".##.####.#", "..#######."] },
+  };
+  const ROBE = {
+    stand: { col: 5, row: 10, rows: [".#######", "########", "########", "#######.", "######..", "#####..."] },
+    duck: { col: 4, row: 5, rows: ["##########", "##########", "#########."] },
+  };
+  const WINGS = {
+    up: { col: 1, row: 2, rows: ["#.......", "##......", "###.....", ".####...", ".#####..", "..######", "...#####", ".....###"] },
+    down: { col: 2, row: 9, rows: ["..######", ".######.", "#####...", "###.....", "#......."] },
+    duck: { col: 5, row: 1, rows: ["..#####.", "#######."] },
+  };
+  const FAT_TOP = [
+    "...........########.", "..........##.#######", "..........##########", "..........##########",
+    "..........##########", "..........#####.....", "..........########..", "#........########...",
+    "#.......###########.", "##.....############.", "###...#############.", "###################.",
+    "###################.", ".#################..", "..###############...", "....###########.....",
+  ];
+  const FAT_STAND = [...FAT_TOP, "....##..##..........", "....#....#..........", "....##...##........."];
+  const FAT_RUN_A = [...FAT_TOP, "....##..##..........", "....#....###........", "....##.............."];
+  const FAT_RUN_B = [...FAT_TOP, "....##..##..........", "....###..#..........", ".........##........."];
+  const FAT_DUCK_TOP = [
+    "#...................########", "##......########...##.######", "###...#############.########",
+    "############################", ".#########################..", "..######################....",
+    "...####################.....", "....################........",
+  ];
+  const FAT_DUCK_A = [...FAT_DUCK_TOP, "....##...##.................", "....#.....###...............", "....##......................"];
+  const FAT_DUCK_B = [...FAT_DUCK_TOP, "....##...##.................", "....###...#.................", "..........##................"];
+  const BELLY = {
+    stand: { col: 10, row: 9, rows: ["..####..", ".######.", "########", "########", ".######.", "..####.."] },
+    duck: { col: 9, row: 4, rows: ["..######..", ".########.", "..######.."] },
+  };
+  const DONUT = ["..####..", ".######.", "###..###", "##....##", "##....##", "###..###", ".######.", "..####.."];
+  const DONUT_ICING = ["..####..", ".######.", "###..###", "##....##", "#......#", "........", "........", "........"];
+  const DONUT_SPRINKLES = ["...#....", ".#....#.", "........", "#......#", "........", "........", "........", "........"];
+  // "s" shell, "l" lettuce, "t" tomato / "b" bun, "m" sausage, "y" mustard
+  const TACO_FRAMES = [
+    [".ltlt.", "lsssst", "ssssss", ".ssss."], ["..tlt.", "..ssst", ".sssss", "..sss."],
+    ["....t.", "....st", "...sss", "....s."], ["......", "......", "......", "......"],
+  ];
+  const TACO_CYCLE = [0, 0, 0, 1, 1, 2, 2, 3];
+  const TACO_POS = { stand: { col: 18, row: 5 }, duck: { col: 27, row: 2 } };
+  const HOTDOG_FRAMES = [
+    ["myymym", "mmmmmm", "bbbbbb", ".bbbb."], ["..ymym", "..mmmm", ".bbbbb", "..bbb."],
+    ["....ym", "....mm", "...bbb", "....b."], ["......", "......", "......", "......"],
+  ];
+  // "c" case, "g" screen / "r" guitar body, "n" neck / "u" mug, "f" coffee, "w" steam
+  const HELD_ITEMS = {
+    console: { col: 14, row: 10, rows: ["cccccc", "cggggc", "cccccc"] },
+    guitar: { col: 6, row: 9, rows: [".rrr..........", "rrrrr.......nn", "rrnrrnnnnnnnnn", "rrrrr.........", ".rrrr.........", "..rr.........."] },
+    coffee: { col: 14, row: 7, rows: [".w.w..", "w.w...", "uffu..", "uuuuuu", "uuuu.u", "uuuuuu", ".uu..."] },
+  };
+  const JOB_TEXT = ["..#..#..##.", "..#.#.#.#.#", "..#.#.#.##.", "#.#.#.#.#.#", ".#...#..##."];
+  const NOTE = ["..##.", "..#.#", "..#..", "..#..", "###..", "###.."];
+  const HEART = [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."];
+
+  return {
+    SUN_A, SUN_B, DINO_STAND, DINO_RUN_A, DINO_RUN_B, GHOST_STAND, GHOST_RUN_A: GHOST_STAND, GHOST_RUN_B,
+    CACTUS_STAND, CACTUS_RUN_A: CACTUS_STAND, CACTUS_RUN_B: CACTUS_STAND, CACTUS_DUCK_A, CACTUS_DUCK_B: CACTUS_DUCK_A,
+    DINO_DUCK_A, DINO_DUCK_B, GHOST_DUCK_A, GHOST_DUCK_B, BIRD_UP, BIRD_DOWN, CLOUD, MOON, STARS, GEM, GEM_FILL,
+    DUCK_HEAD_SHIFT, ACCESSORIES, ROBE, WINGS, FAT_STAND, FAT_RUN_A, FAT_RUN_B, FAT_DUCK_A, FAT_DUCK_B, BELLY,
+    DONUT, DONUT_ICING, DONUT_SPRINKLES, TACO_FRAMES, TACO_CYCLE, TACO_POS, HOTDOG_FRAMES, HELD_ITEMS, JOB_TEXT, NOTE, HEART,
+  };
+})();
+
+/* =========================== 3. SKINS =============================== */
+const K = (() => {
+  const SKINS = [
+    { id: "classic", name: "CLASSIC", price: 0 },
+    { id: "leaf", name: "LEAFY", price: 15 },
+    { id: "baby", name: "BABY", price: 25, accessory: "pacifier", perk: "TINY WORLD+NAPS" },
+    { id: "shades", name: "SHADES", price: 40, accessory: "glasses", perk: "+1S SAFE TIME" },
+    { id: "ninja", name: "NINJA", price: 60, accessory: "headband", perk: "DOUBLE JUMP" },
+    { id: "royal", name: "ROYAL", price: 100, accessory: "crown", perk: "2X GEMS+5 LIVES" },
+    { id: "ghost", name: "GHOST", price: 150, perk: "NIGHT: PHASE+SPEED", noFeet: true },
+    { id: "phoenix", name: "PHOENIX", price: 300, accessory: "flame", perk: "5 LIVES+REBIRTH", wings: true },
+    { id: "onid", name: "oniD", price: 0, perk: "REVERSE ROLES", cactus: true },
+    { id: "caseoh", name: "CASEOH", price: 0, perk: "5 LIVES+BELLY SLAM", belly: true, donuts: 100 },
+    { id: "gamer", name: "GAMER", price: 200, accessory: "headset", perk: "AIR TAP: GLITCH DASH", rgb: true, holds: "console" },
+    { id: "musician", name: "MUSICIAN", price: 500, perk: "5 SHIELDS+CHORD BLAST", holds: "guitar" },
+    { id: "unemployed", name: "UNEMPLOYED", price: 150, accessory: "bedhead", perk: "GHOST THE INTERVIEW (4 LIVES)", holds: "coffee", robe: true, jobApps: true },
+    // ALL was an account-only exclusive in the original; it stays hidden here
+    { id: "all", name: "ALL", price: 350, perk: "EVERY POWER", rainbow: true, exclusive: true },
+  ];
+  const DEFAULT_SKIN = "classic";
+  const DONUT_GOAL = 100;
+  const isSkinId = (v) => typeof v === "string" && SKINS.some((s) => s.id === v);
+  const getSkin = (id) => SKINS.find((s) => s.id === id) || SKINS[0];
+  const newWardrobe = () => ({ owned: [DEFAULT_SKIN], equipped: DEFAULT_SKIN });
+
+  function parseWardrobe(raw) {
+    const w = newWardrobe();
+    if (!raw || typeof raw !== "object") return w;
+    if (Array.isArray(raw.owned)) for (const id of raw.owned) if (isSkinId(id) && !w.owned.includes(id) && !getSkin(id).exclusive) w.owned.push(id);
+    if (isSkinId(raw.equipped) && w.owned.includes(raw.equipped)) w.equipped = raw.equipped;
+    return w;
+  }
+  function buySkin(w, gems, id) {
+    if (w.owned.includes(id)) return null;
+    const sk = getSkin(id);
+    if (sk.exclusive || sk.donuts || gems < sk.price) return null;
+    return { wardrobe: { owned: [...w.owned, id], equipped: id }, gems: gems - sk.price };
+  }
+  function addDonuts(w, donuts, n) {
+    const total = Math.max(0, Math.floor(donuts)) + Math.max(0, Math.floor(n));
+    if (total >= DONUT_GOAL && !w.owned.includes("caseoh")) return { wardrobe: { ...w, owned: [...w.owned, "caseoh"] }, donuts: total, unlocked: true };
+    return { wardrobe: w, donuts: total, unlocked: false };
+  }
+  const equipSkin = (w, id) => (w.owned.includes(id) ? { ...w, equipped: id } : null);
+
+  // ---- skin powers ----
+  const hasBellySlam = (e) => e === "caseoh";
+  const musicTempo = (e) => (e === "caseoh" ? 0.7 : 1);
+  const musicPitch = (e) => (e === "caseoh" ? -19 : 0);
+  const jumpPower = (e) => (e === "caseoh" ? 0.85 : 1);
+  const gemMultiplier = (e) => (e === "royal" || e === "all" ? 2 : 1);
+  const airJumps = (e) => (e === "ninja" || e === "all" ? 1 : 0);
+  const invincibleDuration = (e) => (e === "shades" || e === "all" ? 2500 : 1500);
+  function startingLives(e, modeLives) {
+    if (["royal", "phoenix", "caseoh", "musician", "all"].includes(e)) return 5;
+    if (["ghost", "gamer", "unemployed"].includes(e)) return 4;
+    return modeLives;
+  }
+  const rebirths = (e) => (e === "phoenix" || e === "all" ? 1 : 0);
+  const hasGhostNightPowers = (e) => e === "ghost" || e === "all";
+  const sizeScale = (e) => (e === "baby" ? 0.5 : 1);
+  const sleepsAtNight = (e) => e === "baby";
+  const reverseRoles = (e) => e === "onid";
+  const OBSTACLE_SKINS = SKINS.filter((s) => !s.cactus).map((s) => s.id);
+  const hasGlitchDash = (e) => e === "gamer";
+  const noteShields = (e) => (e === "musician" ? 5 : 0);
+  const hasChordBlast = (e) => e === "musician";
+  const hasGhostInterview = (e) => e === "unemployed";
+
+  return {
+    SKINS, DEFAULT_SKIN, DONUT_GOAL, getSkin, newWardrobe, parseWardrobe, buySkin, addDonuts, equipSkin,
+    hasBellySlam, musicTempo, musicPitch, jumpPower, gemMultiplier, airJumps, invincibleDuration, startingLives,
+    rebirths, hasGhostNightPowers, sizeScale, sleepsAtNight, reverseRoles, OBSTACLE_SKINS, hasGlitchDash,
+    noteShields, hasChordBlast, hasGhostInterview,
+  };
+})();
+
+/* =========================== 4. SOUND =============================== */
+// Tiny chiptune synth with the Web Audio API — no audio files needed.
+function createSound() {
+  const MUSIC_VOLUME = 0.2, SFX_VOLUME = 0.45, BPM = 150, STEP_SEC = 60 / BPM / 2;
+  const MELODY = [69, null, 72, 74, 76, null, 74, 72, 69, null, 72, 74, 76, 79, 76, null,
+                  74, null, 72, 69, 67, null, 69, 72, 74, 76, 74, 72, 69, null, null, null];
+  const BASS_ROOTS = [45, 41, 43, 40];
+  const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  let ctx = null, musicBus = null, sfxBus = null, noiseBuffer = null;
+  let musicOn = true, sfxOn = true, timer = null, step = 0, nextTime = 0, tempo = 1, pitch = 0;
+  const stepSec = () => STEP_SEC / tempo;
+
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const master = ctx.createGain(); master.gain.value = 0.6; master.connect(ctx.destination);
+      musicBus = ctx.createGain(); musicBus.gain.value = musicOn ? MUSIC_VOLUME : 0; musicBus.connect(master);
+      sfxBus = ctx.createGain(); sfxBus.gain.value = sfxOn ? SFX_VOLUME : 0; sfxBus.connect(master);
+      noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+  function tone(bus, type, freq, start, dur, vol, slideTo) {
+    if (!ctx || !bus) return;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, start + dur);
+    g.gain.setValueAtTime(vol, start);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    osc.connect(g).connect(bus);
+    osc.start(start); osc.stop(start + dur + 0.02);
+  }
+  function noise(bus, start, dur, vol, highpass = 0) {
+    if (!ctx || !bus || !noiseBuffer) return;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, start);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    if (highpass) { const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = highpass; src.connect(f).connect(g); }
+    else src.connect(g);
+    g.connect(bus);
+    src.start(start); src.stop(start + dur + 0.02);
+  }
+  function playStep(i, t) {
+    const note = MELODY[i];
+    if (note != null) tone(musicBus, "square", midi(note + pitch), t, stepSec() * 0.9, 0.35);
+    const root = BASS_ROOTS[Math.floor(i / 8)];
+    if (i % 2 === 0) tone(musicBus, "triangle", midi((i % 4 === 2 ? root + 12 : root) + Math.max(pitch, -12)), t, stepSec() * 1.6, 0.7);
+    noise(musicBus, t, 0.04, i % 2 === 1 ? 0.25 : 0.12, 7000);
+  }
+  function schedule() {
+    if (!ctx) return;
+    while (nextTime < ctx.currentTime + 0.12) { playStep(step, nextTime); nextTime += stepSec(); step = (step + 1) % MELODY.length; }
+  }
+  const now = () => { const c = ensure(); return c ? c.currentTime : null; };
+
+  return {
+    unlock() { ensure(); },
+    startMusic() { const c = ensure(); if (!c || timer !== null) return; nextTime = c.currentTime + 0.05; timer = setInterval(schedule, 25); },
+    stopMusic() { if (timer !== null) { clearInterval(timer); timer = null; } },
+    setPitch(st) { pitch = Math.round(Math.min(12, Math.max(-24, st))); },
+    setTempo(t) { tempo = Math.min(2, Math.max(0.25, t)); },
+    resetMusic() { step = 0; },
+    setMusicEnabled(on) { musicOn = on; if (ctx && musicBus) musicBus.gain.setTargetAtTime(on ? MUSIC_VOLUME : 0, ctx.currentTime, 0.03); },
+    setSfxEnabled(on) { sfxOn = on; if (ctx && sfxBus) sfxBus.gain.setTargetAtTime(on ? SFX_VOLUME : 0, ctx.currentTime, 0.03); },
+    jump() { const t = now(); if (t !== null) tone(sfxBus, "square", 380, t, 0.12, 0.3, 820); },
+    point() { const t = now(); if (t === null) return; tone(sfxBus, "square", midi(84), t, 0.08, 0.25); tone(sfxBus, "square", midi(91), t + 0.09, 0.14, 0.25); },
+    gem() { const t = now(); if (t !== null) [88, 93, 100].forEach((n, i) => tone(sfxBus, "square", midi(n), t + i * 0.05, 0.09, 0.2)); },
+    donut() { const t = now(); if (t !== null) [79, 84].forEach((n, i) => tone(sfxBus, "triangle", midi(n), t + i * 0.06, 0.1, 0.3)); },
+    slam() { const t = now(); if (t === null) return; noise(sfxBus, t, 0.25, 0.6); tone(sfxBus, "sine", 140, t, 0.35, 0.6, 40); },
+    vault() { const t = now(); if (t !== null) [76, 83, 88, 95, 100].forEach((n, i) => tone(sfxBus, "triangle", midi(n), t + i * 0.06, 0.22, 0.35)); },
+    glitch() { const t = now(); if (t === null) return; tone(sfxBus, "square", 1400, t, 0.12, 0.25, 180); tone(sfxBus, "square", 700, t + 0.04, 0.1, 0.2, 2200); noise(sfxBus, t, 0.08, 0.25, 3000); },
+    chord() { const t = now(); if (t === null) return; [40, 47, 52, 59].forEach((n) => tone(sfxBus, "sawtooth", midi(n), t, 0.6, 0.22)); noise(sfxBus, t, 0.06, 0.3, 2000); },
+    shield() { const t = now(); if (t !== null) [84, 88, 91, 96].forEach((n, i) => tone(sfxBus, "triangle", midi(n), t + i * 0.05, 0.25, 0.35)); },
+    ghost() { const t = now(); if (t === null) return; tone(sfxBus, "sine", 880, t, 0.45, 0.3, 220); tone(sfxBus, "triangle", 660, t + 0.05, 0.4, 0.18, 165); },
+    revive() { const t = now(); if (t !== null) [60, 64, 67, 72, 76].forEach((n, i) => tone(sfxBus, "triangle", midi(n), t + i * 0.07, 0.16, 0.5)); },
+    hit() { const t = now(); if (t === null) return; noise(sfxBus, t, 0.18, 0.5); tone(sfxBus, "sawtooth", 320, t, 0.28, 0.35, 70); },
+    gameOver() { const t = now(); if (t !== null) [72, 67, 64, 57].forEach((n, i) => tone(sfxBus, "square", midi(n), t + 0.3 + i * 0.16, 0.18, 0.3)); },
+  };
+}
+
+/* =========================== 5. VOICE (AI MODE) ===================== */
+// Uses a Google Teachable Machine audio model; the TensorFlow scripts load only when AI mode starts.
+const V = (() => {
+  const DEFAULT_MODEL_URL = "https://teachablemachine.withgoogle.com/models/Fa1mPWXzb/";
+  const VOICE_THRESHOLD = 0.6, VOICE_COOLDOWN_MS = 900;
+  const DEFAULT_VOICE_MAPPING = { jump: "jump", crouch: "crouch", doublejump: "doublejump" };
+  const SCRIPTS = [
+    "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js",
+    "https://cdn.jsdelivr.net/npm/@tensorflow-models/speech-commands@0.4.0/dist/speech-commands.min.js",
+  ];
+  const norm = (s) => s.toLowerCase().replace(/[\s_-]+/g, "");
+
+  function cleanMapping(raw) {
+    const r = raw && typeof raw === "object" ? raw : {};
+    const pick = (k) => (typeof r[k] === "string" && r[k].trim() ? r[k].trim() : DEFAULT_VOICE_MAPPING[k]);
+    return { jump: pick("jump"), crouch: pick("crouch"), doublejump: pick("doublejump") };
+  }
+  function actionForLabel(label, mapping = DEFAULT_VOICE_MAPPING) {
+    const key = norm(label);
+    if (!key) return "none";
+    if (key === norm(mapping.doublejump)) return "doublejump";
+    if (key === norm(mapping.jump)) return "jump";
+    if (key === norm(mapping.crouch)) return "crouch";
+    return "none";
+  }
+  function topLabel(labels, scores, threshold = VOICE_THRESHOLD) {
+    let best = -1, bestScore = -Infinity;
+    for (let i = 0; i < labels.length && i < scores.length; i++) if (scores[i] > bestScore) { bestScore = scores[i]; best = i; }
+    if (best < 0 || bestScore < threshold) return null;
+    return labels[best];
+  }
+  function normalizeModelUrl(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    let url;
+    try { url = new URL(trimmed); } catch { return null; }
+    if (url.protocol !== "https:") return null;
+    let path = url.pathname.replace(/\/(model|metadata)\.json$/i, "/");
+    if (!path.endsWith("/")) path += "/";
+    return url.origin + path;
+  }
+  function shouldFire(action, now, last, cooldownMs = VOICE_COOLDOWN_MS) {
+    if (action === "none") return false;
+    if (!last) return true;
+    return last.action !== action || now - last.at >= cooldownMs;
+  }
+
+  let scriptsPromise = null;
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement("script");
+      el.src = src; el.async = false;
+      el.onload = () => resolve();
+      el.onerror = () => reject(new Error("Couldn't load " + src));
+      document.head.appendChild(el);
+    });
+  }
+  function loadScripts() {
+    if (!scriptsPromise) {
+      scriptsPromise = SCRIPTS.reduce((p, src) => p.then(() => loadScript(src)), Promise.resolve())
+        .catch((e) => { scriptsPromise = null; throw e; });
+    }
+    return scriptsPromise;
+  }
+  async function startVoiceControl(modelFolder, onLabel, onScores) {
+    await loadScripts();
+    const sc = window.speechCommands;
+    if (!sc) throw new Error("Voice recognition failed to load");
+    const recognizer = sc.create("BROWSER_FFT", undefined, modelFolder + "model.json", modelFolder + "metadata.json");
+    await recognizer.ensureModelLoaded();
+    const labels = recognizer.wordLabels();
+    await recognizer.listen(async (result) => {
+      if (onScores) onScores(Array.from(result.scores));
+      const label = topLabel(labels, result.scores);
+      if (label) onLabel(label);
+    }, { includeSpectrogram: false, probabilityThreshold: VOICE_THRESHOLD, invokeCallbackOnNoiseAndUnknown: true, overlapFactor: 0.95 });
+    return { labels, stop: async () => { if (recognizer.isListening()) await recognizer.stopListening(); } };
+  }
+
+  return { DEFAULT_MODEL_URL, VOICE_THRESHOLD, DEFAULT_VOICE_MAPPING, cleanMapping, actionForLabel, normalizeModelUrl, shouldFire, startVoiceControl };
+})();
+
+/* =========================== 6. DRAWING ============================= */
+const NIGHT_FADE_MS = 1500;
+const pad = (n) => String(Math.floor(n)).padStart(5, "0");
+
+function parseOklch(value) {
+  const m = value.match(/oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)/);
+  if (!m) return [0, 0, 0];
+  return [Number(m[1]) / (m[2] === "%" ? 100 : 1), Number(m[3]), Number(m[4])];
+}
+function mixOklch(a, b, t) {
+  let dh = b[2] - a[2];
+  if (dh > 180) dh -= 360;
+  if (dh < -180) dh += 360;
+  const l = a[0] + (b[0] - a[0]) * t, c = a[1] + (b[1] - a[1]) * t, h = (a[2] + dh * t + 360) % 360;
+  return `oklch(${l.toFixed(4)} ${c.toFixed(4)} ${h.toFixed(2)})`;
+}
+
+// colours read from the CSS variables once the page loads
+const TACO_KEYS = { s: "shell", l: "lettuce", t: "tomato", b: "bun", m: "sausage", y: "mustard", c: "console", g: "screen", r: "guitar", n: "neck", u: "mug", f: "coffee", w: "steam" };
+let tacoPaint = null, sweatColor = null, noteColors = [];
+let bubblePaint = { bg: "white", ink: "black" };
+let jobPaint = { paper: "white", line: "gray", ink: "black", stamp: "red", board: "brown", clip: "silver" };
+
+function drawSprite(ctx, rows, x, y, px = G.PX) {
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    for (let c = 0; c < row.length; c++) if (row[c] === "#") ctx.fillRect(Math.round(x) + c * px, Math.round(y) + r * px, px, px);
+  }
+}
+/** like drawSprite for fractional pixel sizes: merge each row into runs so no seams show */
+function drawSpriteSmooth(ctx, rows, x, y, px) {
+  rows.forEach((row, r) => {
+    let start = -1;
+    for (let c = 0; c <= row.length; c++) {
+      const on = row[c] === "#";
+      if (on && start < 0) start = c;
+      if (!on && start >= 0) { ctx.fillRect(x + start * px, y + r * px, (c - start) * px + 0.4, px + 0.4); start = -1; }
+    }
+  });
+}
+/** coloured-letter sprites (taco, hot dog, console, guitar, coffee) */
+function drawTaco(ctx, rows, x, y, px) {
+  if (!tacoPaint) return;
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r];
+    for (let c = 0; c < row.length; c++) {
+      const k = TACO_KEYS[row[c]];
+      if (!k) continue;
+      ctx.fillStyle = tacoPaint[k];
+      ctx.fillRect(Math.round(x) + c * px, Math.round(y) + r * px, px, px);
+    }
+  }
+}
+function drawPixelCircle(ctx, cx, cy, rad, b) {
+  for (let gx = -rad; gx <= rad; gx += b)
+    for (let gy = -rad; gy <= rad; gy += b)
+      if (gx * gx + gy * gy <= rad * rad) ctx.fillRect(Math.round(cx + gx), Math.round(cy + gy), b, b);
+}
+
+/** Unemployed runs: a job application where a cactus would be */
+function drawJobApp(ctx, x, bottomY, large, alt) {
+  const { w, h } = large ? G.CACTUS_UNIT["cactus-large"] : G.CACTUS_UNIT["cactus-small"];
+  const top = bottomY - h, jp = jobPaint;
+  const r = (rx, ry, rw, rh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(rx), Math.round(ry), rw, rh); };
+  if (!large) {
+    r(x, top, w, h, jp.ink); r(x + 1, top + 1, w - 2, h - 2, jp.paper);
+    r(x + w - 4, top + 1, 3, 1, jp.line); r(x + w - 3, top + 2, 2, 1, jp.line); r(x + w - 2, top + 3, 1, 1, jp.line);
+    r(x + 2, top + 3, w - 7, 2, jp.stamp);
+    for (let y = top + 7, i = 0; y < top + h - 9; y += 3, i++) r(x + 2, y, w - 4 - ((i + (alt ? 1 : 0)) % 2) * 3, 1, jp.line);
+    r(x + 2, top + h - 8, 3, 3, jp.ink); r(x + 3, top + h - 7, 1, 1, jp.stamp); r(x + 6, top + h - 7, w - 8, 1, jp.line);
+    r(x + 2, top + h - 3, w - 4, 1, jp.ink); r(x + 3, top + h - 4, 2, 1, jp.ink); r(x + 5, top + h - 5, 1, 1, jp.ink);
+    return;
+  }
+  r(x, top + 2, w, h - 2, jp.board); r(x + w / 2 - 4, top, 8, 4, jp.clip); r(x + w / 2 - 1, top + 1, 2, 1, jp.ink);
+  r(x + 2, top + 5, w - 4, h - 7, jp.paper);
+  ctx.fillStyle = jp.stamp;
+  drawSprite(ctx, S.JOB_TEXT, x + 3, top + 7, 1);
+  r(x + 3, top + 13, w - 6, 1, jp.stamp);
+  for (let y = top + 16, i = 0; y < top + h - 9; y += 4, i++) {
+    r(x + 3, y, 3, 3, jp.ink);
+    r(x + 4, y + 1, 1, 1, (i + (alt ? 1 : 0)) % 2 ? jp.paper : jp.stamp);
+    r(x + 7, y + 1, w - 10 - (i % 2) * 2, 1, jp.line);
+  }
+  r(x + 3, top + h - 5, w - 6, 1, jp.ink); r(x + 4, top + h - 7, 1, 1, jp.ink); r(x + 5, top + h - 6, 2, 1, jp.ink); r(x + 7, top + h - 7, 1, 1, jp.ink);
+}
+
+/** CaseOh runs: birds heckle him to exercise */
+const BIRD_TAUNTS = ["WORK OUT!", "HIT THE GYM!", "DO A PUSHUP!", "GO FOR A JOG!", "TRY A SALAD!", "10 SQUATS!"];
+const birdTaunt = new WeakMap();
+let nextTaunt = Math.floor(Math.random() * BIRD_TAUNTS.length);
+function drawTaunt(ctx, o) {
+  let text = birdTaunt.get(o);
+  if (!text) { text = BIRD_TAUNTS[nextTaunt % BIRD_TAUNTS.length]; nextTaunt += 1; birdTaunt.set(o, text); }
+  ctx.font = '9px "Press Start 2P", monospace';
+  const padX = 7, padY = 6;
+  const w = Math.ceil(ctx.measureText(text).width) + padX * 2, h = 9 + padY * 2;
+  const cx = Math.round(o.x + o.w / 2), x = cx - Math.round(w / 2);
+  const y = Math.max(4, Math.round(G.GROUND_Y - o.bottom - o.h - h - 12));
+  const { bg, ink } = bubblePaint;
+  ctx.globalAlpha = 0.3; ctx.fillStyle = ink; ctx.fillRect(x + 1, y + 1, w + 4, h + 4); ctx.globalAlpha = 1;
+  ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+  ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = ink; ctx.fillRect(cx - 4, y + h + 2, 8, 2); ctx.fillRect(cx - 2, y + h + 4, 4, 2);
+  ctx.fillStyle = bg; ctx.fillRect(cx - 2, y + h, 4, 2);
+  ctx.fillStyle = ink; ctx.textBaseline = "top"; ctx.textAlign = "start";
+  ctx.fillText(text, x + padX, y + padY + 1);
+}
+
+function drawCactusUnit(ctx, x, bottomY, large, flip) {
+  const { w, h } = large ? G.CACTUS_UNIT["cactus-large"] : G.CACTUS_UNIT["cactus-small"];
+  const top = bottomY - h, trunkW = large ? 6 : 4, armW = large ? 3 : 2, tx = x + (w - trunkW) / 2;
+  const r = (rx, ry, rw, rh) => ctx.fillRect(Math.round(flip ? x + w - (rx - x) - rw : rx), Math.round(ry), rw, rh);
+  r(tx + 1, top, trunkW - 2, 2); r(tx, top + 2, trunkW, h - 2);
+  const la = large ? 10 : 8;
+  r(x, top + la, armW, large ? 12 : 8); r(x, top + la + (large ? 9 : 6), tx - x, armW);
+  const ra = large ? 6 : 5;
+  r(x + w - armW, top + ra, armW, large ? 12 : 8); r(tx + trunkW, top + ra + (large ? 9 : 6), x + w - (tx + trunkW), armW);
+}
+
+const DINO_SPRITES = { stand: S.DINO_STAND, runA: S.DINO_RUN_A, runB: S.DINO_RUN_B, duckA: S.DINO_DUCK_A, duckB: S.DINO_DUCK_B };
+const GHOST_SPRITES = { stand: S.GHOST_STAND, runA: S.GHOST_RUN_A, runB: S.GHOST_RUN_B, duckA: S.GHOST_DUCK_A, duckB: S.GHOST_DUCK_B };
+const FAT_SPRITES = { stand: S.FAT_STAND, runA: S.FAT_RUN_A, runB: S.FAT_RUN_B, duckA: S.FAT_DUCK_A, duckB: S.FAT_DUCK_B };
+const CACTUS_SPRITES = { stand: S.CACTUS_STAND, runA: S.CACTUS_RUN_A, runB: S.CACTUS_RUN_B, duckA: S.CACTUS_DUCK_A, duckB: S.CACTUS_DUCK_B };
+
+function setBodyFill(ctx, skin, ink, top, h, now) {
+  if (!skin.rainbow) { ctx.fillStyle = skin.body || ink; return; }
+  const colors = skin.rainbow, g = ctx.createLinearGradient(0, top, 0, top + h), shift = Math.floor(now / 120);
+  colors.forEach((_, i) => {
+    const c = colors[(i + shift) % colors.length];
+    g.addColorStop(i / colors.length, c);
+    g.addColorStop((i + 1) / colors.length - 0.001, c);
+  });
+  ctx.fillStyle = g;
+}
+
+/** oniD runs: one dino obstacle facing the player */
+function drawObstacleDino(ctx, x, w, skin, ink, now) {
+  const px = w / 20;
+  const ds = (rows, sx, sy, p) => drawSpriteSmooth(ctx, rows, sx, sy, p);
+  const sprite = skin.belly ? S.FAT_STAND : skin.noFeet ? S.GHOST_STAND : S.DINO_STAND;
+  const h = sprite.length * px, top = -h;
+  ctx.save();
+  ctx.translate(x + w, 0); ctx.scale(-1, 1);
+  if (skin.noFeet) ctx.globalAlpha = 0.75;
+  setBodyFill(ctx, skin, ink, top, h, now);
+  ds(sprite, 0, top, px);
+  if (skin.belly) { ctx.fillStyle = skin.accent; ds(S.BELLY.stand.rows, S.BELLY.stand.col * px, top + S.BELLY.stand.row * px, px); }
+  if (skin.robe) { ctx.fillStyle = skin.robe; ds(S.ROBE.stand.rows, S.ROBE.stand.col * px, top + S.ROBE.stand.row * px, px); }
+  if (skin.wings) { ctx.fillStyle = skin.wing || skin.accent; ds(S.WINGS.up.rows, S.WINGS.up.col * px, top + S.WINGS.up.row * px, px); }
+  if (skin.accessory) { const a = S.ACCESSORIES[skin.accessory]; ctx.fillStyle = skin.accent; ds(a.rows, a.col * px, top + a.row * px, px); }
+  ctx.restore();
+}
+
+function render(ctx, s, p, clouds, dpr, shaking, night, now, skin, paints, quake) {
+  const W = G.GAME_WIDTH;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = p.sky;
+  ctx.fillRect(0, 0, W, G.GAME_HEIGHT);
+
+  if (quake) ctx.translate(Math.round(Math.random() * 12 - 6), Math.round(Math.random() * 8 - 4));
+  else if (shaking) ctx.translate(Math.round(Math.random() * 6 - 3), Math.round(Math.random() * 4 - 2));
+
+  // stars + moon at night
+  if (night > 0) {
+    ctx.fillStyle = p.star;
+    S.STARS.forEach(([sx, sy], i) => { ctx.globalAlpha = night * (0.55 + 0.45 * Math.sin(now / 450 + i * 1.7)); ctx.fillRect(sx, sy, 2, 2); });
+    ctx.globalAlpha = night; ctx.fillStyle = p.moon; drawSprite(ctx, S.MOON, 552, 26, 3); ctx.globalAlpha = 1;
+  }
+  // sun by day (oniD: a big bird instead)
+  if (night < 1) {
+    ctx.globalAlpha = 1 - night;
+    const cx = 566, cy = 42;
+    if (s.reverseRoles) {
+      ctx.fillStyle = p.ink;
+      const flap = Math.floor(now / 260) % 2 === 0;
+      drawSprite(ctx, flap ? S.BIRD_UP : S.BIRD_DOWN, cx - 27, cy - 14 + (flap ? 0 : 2), 3);
+    } else {
+      ctx.fillStyle = p.sun;
+      drawPixelCircle(ctx, cx, cy, 20, 4);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.fillStyle = p.cloud;
+  for (const c of clouds) drawSprite(ctx, S.CLOUD, c.x, c.y);
+
+  // ground
+  ctx.fillStyle = p.ink;
+  ctx.fillRect(0, G.GROUND_Y - 3, W, 2);
+  const span = W + 40;
+  for (let i = 0; i < 26; i++) {
+    let x = (i * 97 + 13 - s.distance) % span;
+    if (x < 0) x += span;
+    ctx.fillRect(Math.round(x - 20), G.GROUND_Y + 2 + ((i * 5) % 12), 2 + (i % 3) * 2, 2);
+  }
+
+  // obstacles
+  for (const o of s.obstacles) {
+    const bottomY = G.GROUND_Y - o.bottom;
+    ctx.save();
+    ctx.translate(Math.round(o.x), bottomY);
+    ctx.scale(s.scale, s.scale);
+    if (o.kind === "bird" && s.reverseRoles) {
+      ctx.fillStyle = p.sun;
+      drawSprite(ctx, Math.floor(s.time / 180) % 2 ? S.SUN_A : S.SUN_B, 0, -o.h / s.scale);
+    } else if (o.kind === "bird") {
+      drawSprite(ctx, Math.floor(s.time / 180) % 2 ? S.BIRD_UP : S.BIRD_DOWN, 0, -o.h / s.scale);
+    } else if (o.looks) {
+      const unit = G.groundUnit(o);
+      o.looks.forEach((look, i) => {
+        const id = K.OBSTACLE_SKINS[look % K.OBSTACLE_SKINS.length] || K.DEFAULT_SKIN;
+        drawObstacleDino(ctx, i * (unit.w + G.CACTUS_GAP), unit.w, paints[id], p.ink, now);
+      });
+    } else {
+      const unit = G.CACTUS_UNIT[o.kind];
+      for (let i = 0; i < o.count; i++) {
+        if (skin.jobApps) drawJobApp(ctx, i * (unit.w + G.CACTUS_GAP), 0, o.kind === "cactus-large", i % 2 === 1);
+        else drawCactusUnit(ctx, i * (unit.w + G.CACTUS_GAP), 0, o.kind === "cactus-large", i % 2 === 1);
+      }
+    }
+    ctx.restore();
+  }
+  if (skin.belly && !s.reverseRoles) for (const o of s.obstacles) if (o.kind === "bird" && o.x < W) drawTaunt(ctx, o);
+
+  // gems
+  s.gems.forEach((g, i) => {
+    const gy = G.GROUND_Y - g.bottom - G.GEM_SIZE + Math.round(Math.sin(now / 220 + i) * 2);
+    ctx.fillStyle = p.gem; drawSprite(ctx, S.GEM, g.x, gy);
+    ctx.fillStyle = p.gemShine; drawSprite(ctx, S.GEM_FILL, g.x, gy);
+  });
+  // donuts
+  s.donuts.forEach((d, i) => {
+    const dy = G.GROUND_Y - d.bottom - G.DONUT_SIZE + Math.round(Math.sin(now / 240 + i + 2) * 2);
+    ctx.fillStyle = p.donut; drawSprite(ctx, S.DONUT, d.x, dy);
+    ctx.fillStyle = p.donutIcing; drawSprite(ctx, S.DONUT_ICING, d.x, dy);
+    ctx.fillStyle = p.donutSprinkle; drawSprite(ctx, S.DONUT_SPRINKLES, d.x, dy);
+  });
+
+  // ---- the player ----
+  const frame = Math.floor(s.distance / 26) % 2 === 0;
+  const ghost = skin.noFeet;
+  const set = skin.cactus ? CACTUS_SPRITES : skin.belly ? FAT_SPRITES : ghost ? GHOST_SPRITES : DINO_SPRITES;
+  let sprite = set.stand, ducking = false;
+  const sleeping = G.isSleeping(s);
+  if (s.status === "running" && s.dino.height === 0 && !sleeping) {
+    ducking = G.isDuckPose(s);
+    sprite = ducking ? (frame ? set.duckA : set.duckB) : (frame ? set.runA : set.runB);
+  }
+  const px = G.PX * s.scale;
+  const h = sprite.length * px;
+  const hover = ghost ? (6 + Math.round(Math.sin(now / 200)) * G.PX) * s.scale : 0;
+  const top = G.GROUND_Y - s.dino.height - h - hover;
+  const blink = G.isInvincible(s) && Math.floor(s.time / 90) % 2 === 0;
+  const dashing = s.time < s.dashSafeUntil;
+  if (dashing && skin.rgb) {
+    const t = 1 - (s.dashSafeUntil - s.time) / G.DASH_SAFE_MS;
+    ctx.globalAlpha = 0.55 * (1 - t);
+    skin.rgb.forEach((c, i) => {
+      ctx.fillStyle = c;
+      for (let k = 0; k < 4; k++) {
+        const sy = top + ((i * 7 + k * 11 + Math.floor(now / 40)) % Math.max(1, Math.floor(h - 4)));
+        const len = 20 + ((i * 13 + k * 29) % 50);
+        ctx.fillRect(Math.round(G.DINO_X - len * (1 - t)), Math.round(sy), Math.round(len), 2);
+      }
+      if (i < 2) drawSprite(ctx, sprite, G.DINO_X + (i === 0 ? -5 : 5) * (1 - t), top, px);
+    });
+  }
+  const ghosting = G.isGhostingInterview(s);
+  const ghostAlpha = 0.35 + 0.15 * Math.sin(now / 60);
+  ctx.globalAlpha = blink ? 0.25 : ghosting ? ghostAlpha : G.isPhasing(s) ? 0.6 : dashing ? 0.75 : 1;
+  setBodyFill(ctx, skin, p.ink, top, h, now);
+  drawSprite(ctx, sprite, G.DINO_X, top, px);
+  if (skin.robe) {
+    const rb = ducking ? S.ROBE.duck : S.ROBE.stand;
+    ctx.fillStyle = skin.robe;
+    drawSprite(ctx, rb.rows, G.DINO_X + rb.col * px, top + rb.row * px, px);
+  }
+  if (skin.holds && !ducking) {
+    const item = S.HELD_ITEMS[skin.holds];
+    drawTaco(ctx, item.rows, G.DINO_X + item.col * px, top + item.row * px, px);
+  }
+  if (sleeping) ctx.fillRect(Math.round(G.DINO_X) + 12 * px, Math.round(top) + px, px, px); // closed eye
+  if (skin.belly) {
+    const b = ducking ? S.BELLY.duck : S.BELLY.stand;
+    ctx.fillStyle = skin.accent;
+    drawSprite(ctx, b.rows, G.DINO_X + b.col * px, top + b.row * px, px);
+    // sweat drops once the run speeds up
+    const ramp = G.speedRamp(s.score, s.speedCapScore);
+    if (ramp > 0.2 && s.status === "running" && sweatColor) {
+      const drops = 2 + Math.floor(ramp * 6);
+      ctx.fillStyle = sweatColor;
+      for (let i = 0; i < drops; i++) {
+        const t = (now / 520 + i / drops) % 1;
+        const sx = G.DINO_X + (10 + (i % 3)) * px - t * (16 + (i % 2) * 8) * s.scale;
+        const sy = top + (i % 2) * px + (-10 * t + 30 * t * t) * s.scale;
+        ctx.globalAlpha = 1 - t * 0.7;
+        ctx.fillRect(Math.round(sx) + px / 2, Math.round(sy) - px, px, px);
+        ctx.fillRect(Math.round(sx), Math.round(sy), px * 2, px * 1.5);
+      }
+      ctx.globalAlpha = blink ? 0.25 : 1;
+    }
+    // munching a taco by day, a hot dog at night
+    const eating = s.status === "running" && !sleeping;
+    const f = eating ? S.TACO_CYCLE[Math.floor(now / 150) % S.TACO_CYCLE.length] : 0;
+    const tp = ducking ? S.TACO_POS.duck : S.TACO_POS.stand;
+    drawTaco(ctx, (G.isNight(s) ? S.HOTDOG_FRAMES : S.TACO_FRAMES)[f], G.DINO_X + tp.col * px, top + tp.row * px, px);
+  }
+  if (skin.wings) {
+    const air = s.dino.height > 0;
+    const flapUp = s.status === "running" && !sleeping && Math.floor(now / (air ? 90 : 160)) % 2 === 0;
+    const wing = ducking ? S.WINGS.duck : flapUp || s.status !== "running" ? S.WINGS.up : S.WINGS.down;
+    ctx.fillStyle = skin.wing || skin.accent;
+    drawSprite(ctx, wing.rows, G.DINO_X + wing.col * px, top + wing.row * px, px);
+  }
+  if (skin.accessory) {
+    const a = S.ACCESSORIES[skin.accessory];
+    const col = a.col + (ducking ? S.DUCK_HEAD_SHIFT : 0);
+    ctx.fillStyle = skin.rgb ? skin.rgb[Math.floor(now / 220) % skin.rgb.length] : skin.accent;
+    drawSprite(ctx, a.rows, G.DINO_X + col * px, top + a.row * px, px);
+  }
+  ctx.globalAlpha = 1;
+  if (ghosting) {
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "start"; ctx.fillStyle = p.ink;
+    ctx.fillText("NOPE!", G.DINO_X + 4, top - 10 + Math.sin(now / 90) * 2);
+  }
+
+  // Musician: note shields orbit the dino
+  if (s.noteShields > 0 && noteColors.length) {
+    const ncx = G.DINO_X + (ducking ? 28 : 20) * px - 5, ncy = top + h / 2 - 6, np = Math.max(1, px);
+    for (let i = 0; i < s.noteShields; i++) {
+      const a = now / 500 + (i * Math.PI * 2) / s.noteShields;
+      ctx.fillStyle = noteColors[i % noteColors.length];
+      drawSprite(ctx, S.NOTE, ncx + Math.cos(a) * 34 * s.scale, ncy + Math.sin(a) * 24 * s.scale, np);
+    }
+  }
+  // Musician: chord blast soundwaves
+  for (const wv of s.waves) {
+    const t = (wv.x - wv.start) / G.WAVE_RANGE;
+    ctx.globalAlpha = 1 - t * 0.7;
+    const cy = G.GROUND_Y - 30;
+    for (let ring = 0; ring < 3; ring++) {
+      const r = 26 + ring * 6, fx = wv.x - ring * 12;
+      ctx.fillStyle = noteColors[ring % Math.max(1, noteColors.length)] || p.ink;
+      for (let deg = -70; deg <= 70; deg += 8) {
+        const rad = (deg * Math.PI) / 180;
+        ctx.fillRect(Math.round(fx - r + Math.cos(rad) * r), Math.round(cy + Math.sin(rad) * r), 3, 3);
+      }
+    }
+    ctx.fillStyle = noteColors[3] || p.ink; drawSprite(ctx, S.NOTE, wv.x - 30, cy - 34 + Math.sin(now / 80) * 3, 2);
+    ctx.fillStyle = noteColors[1] || p.ink; drawSprite(ctx, S.NOTE, wv.x - 44, cy + 12 + Math.cos(now / 80) * 3, 2);
+  }
+  ctx.globalAlpha = 1;
+
+  // power cooldown bar (Gamer / Musician / Unemployed)
+  const power = s.glitchDash ? { label: "DASH", t: G.cooldownProgress(s, s.dashReadyAt, G.DASH_COOLDOWN_MS) }
+    : s.chordBlast ? { label: "CHORD", t: G.cooldownProgress(s, s.blastReadyAt, G.BLAST_COOLDOWN_MS) }
+    : s.ghostInterview ? { label: "GHOST", t: G.cooldownProgress(s, s.interviewReadyAt, G.INTERVIEW_COOLDOWN_MS) }
+    : null;
+  if (power && s.status !== "ready") {
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.textBaseline = "top"; ctx.textAlign = "start"; ctx.fillStyle = p.ink;
+    ctx.fillText(power.label, 8, 8);
+    const bx = 8 + power.label.length * 8 + 6;
+    ctx.fillRect(bx, 7, 52, 10);
+    ctx.fillStyle = p.sky; ctx.fillRect(bx + 2, 9, 48, 6);
+    ctx.fillStyle = power.t >= 1 ? (skin.rgb ? skin.rgb[Math.floor(now / 220) % skin.rgb.length] : skin.accent) : p.ink;
+    ctx.fillRect(bx + 2, 9, Math.round(48 * power.t), 6);
+    if (power.t >= 1) { ctx.fillStyle = p.ink; ctx.fillText("AIR TAP!", bx + 60, 8); }
+  }
+
+  if (sleeping) {
+    ctx.fillStyle = p.ink; ctx.textBaseline = "alphabetic";
+    for (let i = 0; i < 3; i++) {
+      const t = (now / 900 + i / 3) % 1;
+      ctx.globalAlpha = 1 - t;
+      ctx.font = `${6 + i * 2}px "Press Start 2P", monospace`;
+      ctx.fillText("Z", G.DINO_X + 22 + i * 7 + t * 6, top - 2 - t * 22 - i * 4);
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = '8px "Press Start 2P", monospace';
+    ctx.textAlign = "center";
+    ctx.fillText("SHH... BABY IS NAPPING", W / 2, 56);
+    ctx.fillText(`WAKES UP IN ${Math.ceil(G.msUntilMorning(s) / 1000)}S`, W / 2, 72);
+    ctx.textAlign = "start";
+  }
+
+  if (shaking) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = p.flash; ctx.globalAlpha = 0.18; ctx.fillRect(0, 0, W, G.GAME_HEIGHT); ctx.globalAlpha = 1;
+  }
+}
+
+/* =========================== 7. PAGE / UI =========================== */
+const $ = (id) => document.getElementById(id);
+const MODES = ["easy", "medium", "hard", "challenge", "ai"];
+const MODE_INFO = {
+  easy: { short: "EASY", label: "EASY MODE", hint: "4 lives · slow" },
+  medium: { short: "MEDIUM", label: "MEDIUM MODE", hint: "3 lives · classic" },
+  hard: { short: "HARD", label: "HARD MODE", hint: "2 lives · fast" },
+  challenge: { short: "CHALLENGE", label: "CHALLENGE MODE", hint: "Collect gems" },
+  ai: { short: "AI", label: "AI MODE", hint: "Voice control" },
+};
+const KEY = {
+  best: (m) => "dino-dash-best-" + m, mode: "dino-dash-mode", gems: "dino-dash-gems", donuts: "dino-dash-donuts",
+  settings: "dino-dash-settings", skins: "dino-dash-skins", voiceMap: "dino-voice-mapping", voiceModel: "dino-dash-voice-model",
+};
+// localStorage can throw (private mode etc.), so every read/write is wrapped
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
+  json(k, fallback) { try { return JSON.parse(localStorage.getItem(k) || "null") ?? fallback; } catch { return fallback; } },
+};
+const wholeNumber = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; };
+
+// ---- icons ----
+const ICON = {
+  bag: '<svg class="icon" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+  gear: '<svg class="icon" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+  mic: '<svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>',
+  music: '<svg class="icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  volOn: '<svg class="icon" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+  volOff: '<svg class="icon" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>',
+  x: '<svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  play: '<svg class="icon" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9V3z"/></svg>',
+  pause: '<svg class="icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+};
+/** pixel art -> SVG rects */
+function pixelRects(rows, fill, dx = 0, dy = 0, extra = "") {
+  let out = "";
+  rows.forEach((line, r) => {
+    let start = -1;
+    for (let c = 0; c <= line.length; c++) {
+      const on = line[c] === "#";
+      if (on && start < 0) start = c;
+      if (!on && start >= 0) { out += `<rect x="${dx + start}" y="${dy + r}" width="${c - start}" height="1" style="fill:${fill}"${extra}/>`; start = -1; }
+    }
+  });
+  return out;
+}
+const gemIcon = (size = 16, color = "var(--game-gem)") =>
+  `<svg class="px" viewBox="0 0 8 7" width="${size}" height="${size}" style="color:${color}">${pixelRects(S.GEM, "currentColor")}${pixelRects(S.GEM_FILL, "currentColor", 0, 0, ' opacity="0.45"')}</svg>`;
+const donutIcon = (size = 16) =>
+  `<svg class="px" viewBox="0 0 8 8" width="${size}" height="${size}">${pixelRects(S.DONUT, "var(--game-donut)")}${pixelRects(S.DONUT_ICING, "var(--game-donut-icing)")}${pixelRects(S.DONUT_SPRINKLES, "var(--game-donut-sprinkle)")}</svg>`;
+const heartSvg = (on) => `<svg class="px heart ${on ? "on" : "off"}" viewBox="0 0 7 6">${pixelRects(S.HEART, "currentColor")}</svg>`;
+
+/** skin preview for the shop */
+let previewId = 0;
+function dinoPreview(skinId) {
+  const sk = K.getSkin(skinId);
+  const HEADROOM = 3;
+  const body = sk.cactus ? S.CACTUS_STAND : sk.belly ? S.FAT_STAND : sk.noFeet ? S.GHOST_STAND : S.DINO_STAND;
+  const height = S.DINO_STAND.length + HEADROOM;
+  const gid = "rg" + previewId++;
+  const part = (p, fill) => pixelRects(p.rows, fill, p.col, p.row + HEADROOM);
+  const letters = (rows, col, row, colorOf) => {
+    let out = "";
+    rows.forEach((line, y) => line.split("").forEach((c, x) => {
+      if (c !== ".") out += `<rect x="${col + x}" y="${row + y + HEADROOM}" width="1" height="1" style="fill:var(${colorOf(c)})"/>`;
+    }));
+    return out;
+  };
+  let svg = `<svg class="px" viewBox="0 0 ${sk.belly ? 24 : 20} ${height}">`;
+  if (sk.rainbow) {
+    svg += `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${HEADROOM}" x2="0" y2="${height}">`;
+    for (let i = 1; i <= 6; i++) svg += `<stop offset="${(i - 1) / 6}" style="stop-color:var(--skin-${skinId}-${i})"/><stop offset="${i / 6 - 0.001}" style="stop-color:var(--skin-${skinId}-${i})"/>`;
+    svg += `</linearGradient></defs>`;
+  }
+  svg += pixelRects(body, sk.rainbow ? `url(#${gid})` : `var(--skin-${skinId})`, 0, (sk.noFeet ? -2 : 0) + HEADROOM);
+  if (sk.robe) svg += part(S.ROBE.stand, `var(--skin-${skinId}-robe)`);
+  if (sk.belly) {
+    svg += part(S.BELLY.stand, `var(--skin-${skinId}-accent)`);
+    svg += letters(S.TACO_FRAMES[0], S.TACO_POS.stand.col, S.TACO_POS.stand.row, (c) => (c === "s" ? "--taco-shell" : c === "l" ? "--taco-lettuce" : "--taco-tomato"));
+  }
+  if (sk.holds) {
+    const held = S.HELD_ITEMS[sk.holds];
+    const HC = { c: "--console-case", g: "--console-screen", r: "--guitar-body", n: "--guitar-neck", u: "--mug", f: "--coffee", w: "--steam" };
+    svg += letters(held.rows, held.col, held.row, (c) => HC[c] || "--game-ink");
+  }
+  if (sk.wings) svg += part(S.WINGS.up, `var(--skin-${skinId}-wing)`);
+  if (sk.accessory) svg += part(S.ACCESSORIES[sk.accessory], `var(--skin-${skinId}-accent)`);
+  return svg + "</svg>";
+}
+
+// ---- app state ----
+const app = {
+  state: G.createGame(),
+  sound: createSound(),
+  mode: "medium",
+  bests: { easy: 0, medium: 0, hard: 0, challenge: 0, ai: 0 },
+  gems: 0, donuts: 0,
+  wardrobe: K.newWardrobe(),
+  status: "ready", lives: 3, finalScore: 0, overAt: 0,
+  settingsOpen: false, shopOpen: false, isNight: false,
+  music: true, sfx: true,
+  // AI mode
+  aiSetupOpen: false, modelUrl: V.DEFAULT_MODEL_URL, voiceMapping: { ...V.DEFAULT_VOICE_MAPPING },
+  voiceStatus: "off", voiceError: null, voiceLabels: [], heard: null, voiceScores: [], voice: null, lastVoice: null, lastMeter: 0,
+};
+
+function newGame(m) {
+  const eq = app.wardrobe.equipped;
+  const g = G.createGame(m, K.startingLives(eq, G.DIFFICULTIES[m].lives));
+  g.scale = K.sizeScale(eq);
+  g.rebirthsLeft = K.rebirths(eq);
+  g.reverseRoles = K.reverseRoles(eq);
+  g.bellySlam = K.hasBellySlam(eq);
+  g.donutsActive = !app.wardrobe.owned.includes("caseoh");
+  g.glitchDash = K.hasGlitchDash(eq);
+  g.chordBlast = K.hasChordBlast(eq);
+  g.noteShields = K.noteShields(eq);
+  g.ghostInterview = K.hasGhostInterview(eq);
+  return g;
+}
+
+function loadProgress() {
+  app.gems = wholeNumber(store.get(KEY.gems));
+  app.donuts = wholeNumber(store.get(KEY.donuts));
+  app.wardrobe = K.parseWardrobe(store.json(KEY.skins, null));
+  for (const m of MODES) app.bests[m] = wholeNumber(store.get(KEY.best(m)));
+  const savedMode = store.get(KEY.mode);
+  if (MODES.includes(savedMode)) app.mode = savedMode;
+  const st = store.json(KEY.settings, {});
+  if (typeof st.music === "boolean") app.music = st.music;
+  if (typeof st.sfx === "boolean") app.sfx = st.sfx;
+  app.modelUrl = store.get(KEY.voiceModel) || V.DEFAULT_MODEL_URL;
+  app.voiceMapping = V.cleanMapping(store.json(KEY.voiceMap, null));
+}
+function saveProgress() {
+  store.set(KEY.gems, String(app.gems));
+  store.set(KEY.donuts, String(app.donuts));
+  store.set(KEY.skins, JSON.stringify(app.wardrobe));
+  for (const m of MODES) store.set(KEY.best(m), String(app.bests[m]));
+}
+const saveSettings = () => store.set(KEY.settings, JSON.stringify({ music: app.music, sfx: app.sfx }));
+
+function applySkinAudio() {
+  app.sound.setTempo(K.musicTempo(app.wardrobe.equipped));
+  app.sound.setPitch(K.musicPitch(app.wardrobe.equipped));
+}
+
+// ---- HUD ----
+function renderHud() {
+  const maxLives = K.startingLives(app.wardrobe.equipped, G.DIFFICULTIES[app.mode].lives);
+  const hearts = $("hearts");
+  hearts.innerHTML = Array.from({ length: maxLives }, (_, i) => heartSvg(i < app.lives)).join("");
+  hearts.setAttribute("aria-label", `${app.lives} of ${maxLives} lives left`);
+  $("hudMode").textContent = app.mode.toUpperCase();
+  const heard = $("hudHeard");
+  heard.hidden = !(app.mode === "ai" && app.voiceStatus === "listening");
+  heard.innerHTML = ICON.mic + (app.heard ? app.heard.toUpperCase() : "...");
+  $("hudGems").innerHTML = gemIcon(16) + app.gems;
+  const dn = $("hudDonuts");
+  dn.hidden = !(app.mode === "challenge" && !app.wardrobe.owned.includes("caseoh"));
+  dn.innerHTML = donutIcon(16) + `${app.donuts}/${K.DONUT_GOAL}`;
+  $("hudBest").textContent = "HI " + pad(app.bests[app.mode]);
+}
+function setLives(n) { if (app.lives !== n) { app.lives = n; renderHud(); } }
+
+function renderSettings() {
+  const el = $("settings");
+  el.hidden = !app.settingsOpen;
+  if (!app.settingsOpen) return;
+  const canPause = app.status === "running" || app.status === "paused";
+  const paused = app.status === "paused";
+  el.innerHTML = `
+    <div class="settings-head"><span class="display" style="font-size:.75rem">SETTINGS</span>
+      <button type="button" aria-label="Close settings" data-act="close">${ICON.x}</button></div>
+    <button type="button" class="settings-row" role="switch" aria-checked="${app.music}" data-act="music">
+      <span class="lbl">${ICON.music}MUSIC</span><span class="pixel-switch ${app.music ? "on" : ""}">${app.music ? "ON" : "OFF"}</span></button>
+    <button type="button" class="settings-row" role="switch" aria-checked="${app.sfx}" data-act="sfx">
+      <span class="lbl">${app.sfx ? ICON.volOn : ICON.volOff}SOUND FX</span><span class="pixel-switch ${app.sfx ? "on" : ""}">${app.sfx ? "ON" : "OFF"}</span></button>
+    ${canPause ? `<button type="button" class="btn-pixel btn-pixel-primary" data-act="pause">${paused ? ICON.play : ICON.pause}${paused ? "RESUME" : "PAUSE"}</button>` : ""}
+    <p class="tip">Tip: press P to pause anytime.</p>`;
+}
+
+function renderVoiceMeter() {
+  const el = $("voiceMeter");
+  const show = app.mode === "ai" && app.voiceStatus === "listening" && app.voiceLabels.length > 0;
+  el.hidden = !show;
+  if (!show) return;
+  el.innerHTML = app.voiceLabels.map((label, i) => {
+    const score = app.voiceScores[i] || 0, pct = Math.round(score * 100);
+    const active = score >= V.VOICE_THRESHOLD && V.actionForLabel(label, app.voiceMapping) !== "none";
+    return `<div class="vm-row"><span class="vm-label" title="${esc(label)}">${esc(label)}</span>
+      <div class="vm-bar"><div class="vm-fill ${active ? "active" : ""}" style="width:${pct}%"></div><div class="vm-line" style="left:${V.VOICE_THRESHOLD * 100}%"></div></div>
+      <span class="vm-pct">${pct}%</span></div>`;
+  }).join("");
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---- overlays on top of the game (mode select, AI setup, paused, game over) ----
+function renderOverlay() {
+  const el = $("overlay");
+  if (app.status === "ready" && app.aiSetupOpen) {
+    const listening = app.voiceStatus === "listening";
+    el.innerHTML = `<div class="overlay ai-setup" data-stop>
+      <p class="display" style="font-size:10px;margin:0">AI MODE · VOICE CONTROL</p>
+      ${listening ? "" : `<form id="aiForm">
+        <input type="url" id="aiUrl" aria-label="Teachable Machine model link" placeholder="https://teachablemachine.withgoogle.com/models/..." value="${esc(app.modelUrl)}" />
+        <button type="submit" class="btn-pixel btn-pixel-compact btn-row" ${app.voiceStatus === "loading" ? "disabled" : ""}>${ICON.mic}${app.voiceStatus === "loading" ? "LOADING..." : "USE MIC"}</button>
+      </form>`}
+      <div class="ai-grid">
+        ${[["jump", "JUMP"], ["doublejump", "DOUBLE JUMP"], ["crouch", "CROUCH"]].map(([k, t]) =>
+          `<label><span>${t} CLASS</span><input type="text" list="voice-labels" data-map="${k}" value="${esc(app.voiceMapping[k])}" /></label>`).join("")}
+        <datalist id="voice-labels">${app.voiceLabels.map((l) => `<option value="${esc(l)}"></option>`).join("")}</datalist>
+      </div>
+      ${!listening && app.modelUrl.trim() !== V.DEFAULT_MODEL_URL ? `<button type="button" class="link-btn" style="font-size:7px" data-act="defaultModel">USE DEFAULT MODEL</button>` : ""}
+      ${app.voiceError ? `<p class="ai-note err">${esc(app.voiceError)}</p>` : ""}
+      ${listening
+        ? `<p class="small-text blink btn-row">${ICON.mic} LISTENING · SAY "${esc(app.voiceMapping.jump.toUpperCase())}" TO START</p>
+           <p class="ai-note om">Heard classes: ${esc(app.voiceLabels.join(", "))}</p>
+           <button type="button" class="btn-pixel btn-pixel-primary btn-pixel-compact" data-act="aiStart">START</button>`
+        : `<p class="ai-note om desk">A default voice model is ready — just press USE MIC, or paste your own Teachable Machine audio model link. Type your own class names above if they differ; any other class does nothing.</p>`}
+      <button type="button" class="link-btn" style="font-size:8px" data-act="aiBack">CHANGE MODE</button>
+    </div>`;
+    const form = $("aiForm");
+    if (form) form.addEventListener("submit", (e) => { e.preventDefault(); app.modelUrl = $("aiUrl").value; connectVoice(); });
+    const url = $("aiUrl");
+    if (url) url.addEventListener("input", () => { app.modelUrl = url.value; });
+    el.querySelectorAll("[data-map]").forEach((inp) => inp.addEventListener("input", () => {
+      app.voiceMapping = { ...app.voiceMapping, [inp.dataset.map]: inp.value };
+      store.set(KEY.voiceMap, JSON.stringify(app.voiceMapping));
+    }));
+  } else if (app.status === "ready") {
+    el.innerHTML = `<div class="overlay">
+      <p class="display desk" style="font-size:1.125rem;margin:0">CHOOSE YOUR MODE</p>
+      <div class="mode-row" role="radiogroup" aria-label="Difficulty">
+        ${MODES.map((m, i) => `<button type="button" role="radio" aria-checked="${app.mode === m}" aria-label="${MODE_INFO[m].label}"
+            class="mode-card ${app.mode === m ? "active" : ""}" data-mode="${m}" data-stop>
+            <span class="short mob">${MODE_INFO[m].short}</span>
+            <span class="long desk">${MODE_INFO[m].label}</span>
+            <span class="hint desk">${MODE_INFO[m].hint}</span>
+            <span class="hi desk">${i + 1} · HI ${pad(app.bests[m])}</span>
+          </button>`).join("")}
+      </div>
+      <p class="display om desk" style="font-size:9px;margin:0">LEFT / RIGHT TO CHOOSE · SPACE TO START</p>
+    </div>`;
+  } else if (app.status === "paused") {
+    el.innerHTML = `<div class="overlay">
+      <p class="big-text">PAUSED</p>
+      <p class="small-text om blink"><span class="desk">PRESS SPACE OR P TO RESUME</span><span class="mob">TAP TO RESUME</span></p>
+    </div>`;
+  } else if (app.status === "over") {
+    el.innerHTML = `<div class="overlay">
+      <p class="big-text">GAME OVER</p>
+      <p class="small-text om">SCORE ${pad(app.finalScore)}</p>
+      <div class="btn-row">
+        <button type="button" class="btn-pixel btn-pixel-gem btn-pixel-compact btn-row" data-stop data-act="revive" ${app.gems < G.REVIVE_COST ? "disabled" : ""}>
+          ${gemIcon(14, "currentColor")} REVIVE FOR ${G.REVIVE_COST} GEMS</button>
+        <button type="button" class="btn-pixel btn-pixel-compact" data-stop data-act="again">PLAY AGAIN</button>
+      </div>
+      <div class="tiny-row">
+        ${app.gems < G.REVIVE_COST ? `<span class="om">${app.gems}/${G.REVIVE_COST} GEMS</span>` : ""}
+        <button type="button" class="link-btn" data-stop data-act="changeMode">CHANGE MODE</button>
+        <button type="button" class="link-btn" data-stop data-act="shop">SKIN SHOP</button>
+      </div>
+    </div>`;
+  } else {
+    el.innerHTML = "";
+  }
+}
+
+// ---- gem vault (skin shop) ----
+function renderVault() {
+  const el = $("vault");
+  el.hidden = !app.shopOpen;
+  if (!app.shopOpen) return;
+  const sparkles = [[6,12,0],[18,70,.4],[30,28,.9],[44,86,.2],[58,8,.7],[70,62,.1],[82,22,.5],[92,78,.8],[12,44,.6],[88,46,.3]];
+  const items = K.SKINS.filter((s) => !s.exclusive || app.wardrobe.owned.includes(s.id)).map((s) => {
+    const owned = app.wardrobe.owned.includes(s.id), equipped = app.wardrobe.equipped === s.id;
+    let action;
+    if (equipped) action = `<span class="tag" style="color:var(--vault-glow)">EQUIPPED</span>`;
+    else if (owned) action = `<button type="button" class="btn-pixel" data-equip="${s.id}">EQUIP</button>`;
+    else if (s.donuts) action = `<span class="tag">${donutIcon(12)}${Math.min(app.donuts, s.donuts)}/${s.donuts}</span>`;
+    else action = `<button type="button" class="btn-pixel btn-pixel-gem" data-buy="${s.id}" ${app.gems < s.price ? "disabled" : ""}
+        aria-label="${s.price === 0 ? `Get ${s.name} for free` : `Buy ${s.name} for ${s.price} gems`}">${s.price === 0 ? "FREE" : gemIcon(12, "currentColor") + s.price}</button>`;
+    return `<li><div class="vault-case ${equipped ? "equipped" : ""}">${dinoPreview(s.id)}</div>
+      <div class="vault-pedestal"><p class="name">${s.name}</p>${s.perk ? `<p class="perk">${s.perk}</p>` : ""}${action}</div></li>`;
+  }).join("");
+  el.innerHTML = `
+    <svg class="vault-bg" aria-hidden="true"><defs><pattern id="vault-bricks" width="48" height="48" patternUnits="userSpaceOnUse">
+      <rect width="48" height="48" style="fill:var(--vault-brick)"/>
+      <g style="fill:var(--vault-mortar)"><rect y="0" width="48" height="3"/><rect y="24" width="48" height="3"/><rect x="0" y="0" width="3" height="24"/><rect x="24" y="24" width="3" height="24"/></g>
+      <g style="fill:var(--vault-brick-shine)"><rect x="3" y="3" width="21" height="2"/><rect x="27" y="27" width="21" height="2"/></g>
+    </pattern></defs><rect width="100%" height="100%" fill="url(#vault-bricks)"/></svg>
+    <div class="vault-glow" aria-hidden="true"></div>
+    ${sparkles.map(([x, y, d]) => `<span class="sparkle" style="left:${x}%;top:${y}%;animation-delay:${d}s">${gemIcon(12, "currentColor")}</span>`).join("")}
+    <div class="vault-inner">
+      <header class="vault-marquee"><div class="vault-bulbs"></div>
+        <div style="padding:.75rem 1rem"><h2>GEM VAULT</h2><p>${gemIcon(16)}<span>${app.gems} GEMS</span></p></div>
+        <div class="vault-bulbs alt"></div></header>
+      <ul class="vault-grid">${items}</ul>
+      <div class="vault-foot">
+        <button type="button" class="btn-pixel" id="vaultBack">✕ BACK TO GAME</button>
+        <p>Collect gems in Challenge mode to unlock more skins. Grab 100 donuts there to unlock CaseOh.
+          Gamer, Musician and Unemployed use their power when you tap jump in mid-air.<span class="desk"> Press Esc to leave.</span></p>
+      </div>
+    </div>`;
+}
+
+// ---- actions ----
+function begin() {
+  const s = newGame(app.mode);
+  G.startGame(s);
+  app.state = s;
+  app.sound.resetMusic();
+  setLives(s.lives);
+  app.status = "running";
+  renderOverlay();
+}
+function chooseMode(m) {
+  if (m !== "ai") { app.aiSetupOpen = false; if (app.voiceStatus !== "off") stopVoice(); }
+  app.mode = m;
+  if (app.state.status === "ready") { app.state = newGame(m); app.lives = app.state.lives; }
+  store.set(KEY.mode, m);
+  renderHud(); renderOverlay(); renderVoiceMeter();
+}
+function showModeSelect() {
+  app.state = newGame(app.mode);
+  app.lives = app.state.lives;
+  app.status = "ready";
+  renderHud(); renderOverlay();
+}
+function tryRevive() {
+  const left = G.reviveWithGems(app.state, app.gems);
+  if (left === null) return;
+  app.gems = left;
+  saveProgress();
+  app.lives = app.state.lives;
+  renderHud();
+  app.sound.revive();
+}
+function closePanels() { app.settingsOpen = false; renderSettings(); if (app.shopOpen) closeShop(); }
+function togglePause() {
+  const s = app.state;
+  if (s.status === "running") G.pauseGame(s);
+  else if (s.status === "paused") { G.resumeGame(s); closePanels(); }
+}
+function openSettings() { app.sound.unlock(); G.pauseGame(app.state); app.shopOpen = false; app.settingsOpen = true; renderVault(); renderSettings(); }
+function openShop() {
+  app.sound.unlock(); app.sound.vault();
+  G.pauseGame(app.state);
+  app.settingsOpen = false; app.shopOpen = true;
+  renderSettings(); renderVault();
+  document.body.style.overflow = "hidden";
+  const back = $("vaultBack"); if (back) back.focus();
+}
+function closeShop() { app.shopOpen = false; document.body.style.overflow = ""; renderVault(); }
+function setWardrobe(w) {
+  const changed = w.equipped !== app.wardrobe.equipped;
+  app.wardrobe = w;
+  saveProgress();
+  if (changed) {
+    applySkinAudio();
+    // equipping on the start screen updates the hearts for the next run
+    if (app.state.status === "ready") { app.state = newGame(app.mode); app.lives = app.state.lives; }
+  }
+  renderHud();
+}
+function buySkin(id) {
+  const r = K.buySkin(app.wardrobe, app.gems, id);
+  if (!r) return;
+  app.gems = r.gems;
+  setWardrobe(r.wardrobe);
+  app.sound.gem();
+  renderVault();
+}
+function equipSkin(id) { const w = K.equipSkin(app.wardrobe, id); if (w) { setWardrobe(w); renderVault(); } }
+
+function airJumpsNow(s) { return G.airJumpsFor(s.difficulty, K.airJumps(app.wardrobe.equipped)); }
+function pressJump() {
+  const snd = app.sound;
+  snd.unlock();
+  const s = app.state;
+  if (s.status === "ready" && app.mode === "ai" && app.voiceStatus !== "listening") {
+    // AI mode needs the voice model listening before the run starts
+    app.aiSetupOpen = true;
+    renderOverlay();
+    return;
+  }
+  if (s.status === "ready") {
+    closePanels();
+    app.aiSetupOpen = false;
+    begin();
+    const n = app.state;
+    n.maxAirJumps = airJumpsNow(n);
+    if (G.jump(n)) snd.jump();
+  } else if (s.status === "paused") {
+    G.resumeGame(s); closePanels();
+  } else if (s.status === "over") {
+    if (performance.now() - app.overAt > 600) begin();
+  } else {
+    s.maxAirJumps = airJumpsNow(s);
+    if (G.jump(s)) snd.jump();
+    // out of jumps in mid-air: Gamer dashes, Musician strums, Unemployed ghosts the interview
+    else if (G.glitchDash(s)) snd.glitch();
+    else if (G.chordBlast(s)) snd.chord();
+    else if (G.ghostInterview(s)) snd.ghost();
+  }
+}
+const releaseJump = () => G.releaseJump(app.state);
+const duck = (v) => G.setDuck(app.state, v);
+
+// ---- voice control ----
+function setVoice(st) { app.voiceStatus = st; renderHud(); renderOverlay(); renderVoiceMeter(); }
+function stopVoice() {
+  const v = app.voice;
+  app.voice = null;
+  if (v) v.stop();
+  app.heard = null; app.voiceScores = [];
+  setVoice("off");
+}
+async function connectVoice() {
+  const folder = V.normalizeModelUrl(app.modelUrl);
+  if (!folder) { app.voiceError = "That doesn't look like a Teachable Machine link (it should start with https://)."; renderOverlay(); return; }
+  store.set(KEY.voiceModel, app.modelUrl.trim());
+  app.sound.unlock();
+  app.voiceError = null;
+  setVoice("loading");
+  try {
+    if (app.voice) await app.voice.stop();
+    const v = await V.startVoiceControl(folder, onVoiceLabel, (scores) => {
+      const t = performance.now();
+      if (t - app.lastMeter < 100) return;
+      app.lastMeter = t;
+      app.voiceScores = scores;
+      renderVoiceMeter();
+    });
+    app.voice = v;
+    app.voiceLabels = v.labels;
+    setVoice("listening");
+  } catch (e) {
+    console.error("Voice model failed", e);
+    app.voiceError = "Couldn't start voice control. Check the model link and allow microphone access.";
+    setVoice("error");
+  }
+}
+function onVoiceLabel(label) {
+  if (app.mode !== "ai" || app.shopOpen) return;
+  const action = V.actionForLabel(label, app.voiceMapping);
+  const now = performance.now();
+  if (!V.shouldFire(action, now, app.lastVoice)) return;
+  app.lastVoice = { action, at: now };
+  app.heard = label;
+  renderHud();
+  if (action === "jump") { pressJump(); setTimeout(releaseJump, 260); }
+  else if (action === "doublejump") {
+    pressJump();
+    setTimeout(() => { if (app.state.status === "running") pressJump(); }, 220);
+    setTimeout(releaseJump, 460);
+  } else if (action === "crouch") { duck(true); setTimeout(() => duck(false), 700); }
+}
+
+// ---- input wiring ----
+function wireInput() {
+  $("shopBtn").innerHTML = ICON.bag;
+  $("settingsBtn").innerHTML = ICON.gear;
+  $("shopBtn").addEventListener("click", () => (app.shopOpen ? closeShop() : openShop()));
+  $("settingsBtn").addEventListener("click", () => {
+    if (app.settingsOpen) { app.settingsOpen = false; renderSettings(); } else openSettings();
+  });
+
+  $("settings").addEventListener("pointerdown", (e) => e.stopPropagation());
+  $("settings").addEventListener("click", (e) => {
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "close") { app.settingsOpen = false; renderSettings(); }
+    else if (act === "music") { app.sound.unlock(); app.music = !app.music; app.sound.setMusicEnabled(app.music); saveSettings(); renderSettings(); }
+    else if (act === "sfx") { app.sound.unlock(); app.sfx = !app.sfx; app.sound.setSfxEnabled(app.sfx); saveSettings(); renderSettings(); }
+    else if (act === "pause") { togglePause(); renderSettings(); }
+  });
+
+  const frame = $("frame");
+  frame.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("[data-stop], button, input, form, label")) return; // overlay buttons handle themselves
+    e.preventDefault();
+    pressJump();
+  });
+  frame.addEventListener("pointerup", releaseJump);
+  $("overlay").addEventListener("click", (e) => {
+    const modeBtn = e.target.closest("[data-mode]");
+    if (modeBtn) { chooseMode(modeBtn.dataset.mode); pressJump(); return; }
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "revive") tryRevive();
+    else if (act === "again") begin();
+    else if (act === "changeMode") showModeSelect();
+    else if (act === "shop") openShop();
+    else if (act === "defaultModel") { app.modelUrl = V.DEFAULT_MODEL_URL; renderOverlay(); }
+    else if (act === "aiStart") pressJump();
+    else if (act === "aiBack") { app.aiSetupOpen = false; stopVoice(); }
+  });
+
+  $("vault").addEventListener("click", (e) => {
+    const buy = e.target.closest("[data-buy]");
+    if (buy) return buySkin(buy.dataset.buy);
+    const eq = e.target.closest("[data-equip]");
+    if (eq) return equipSkin(eq.dataset.equip);
+    if (e.target.closest("#vaultBack")) closeShop();
+  });
+
+  const jb = $("jumpBtn"), db = $("duckBtn");
+  jb.addEventListener("pointerdown", (e) => { e.preventDefault(); pressJump(); });
+  jb.addEventListener("pointerup", releaseJump);
+  jb.addEventListener("pointerleave", releaseJump);
+  db.addEventListener("pointerdown", (e) => { e.preventDefault(); duck(true); });
+  db.addEventListener("pointerup", () => duck(false));
+  db.addEventListener("pointerleave", () => duck(false));
+
+  const jumpKeys = ["Space", "ArrowUp", "KeyW"], duckKeys = ["ArrowDown", "KeyS"];
+  window.addEventListener("keydown", (e) => {
+    if (e.target instanceof HTMLInputElement) return;
+    if (app.shopOpen) { if (e.code === "Escape" && !e.repeat) closeShop(); return; }
+    if (e.target instanceof HTMLElement && e.target.closest("button") && e.code === "Space") e.preventDefault();
+    const ready = app.state.status === "ready";
+    if (jumpKeys.includes(e.code)) { e.preventDefault(); if (!e.repeat) pressJump(); }
+    else if (duckKeys.includes(e.code)) { e.preventDefault(); duck(true); }
+    else if (ready && /^Digit[1-5]$/.test(e.code)) { chooseMode(MODES[Number(e.code.slice(-1)) - 1]); pressJump(); }
+    else if (ready && (e.code === "ArrowLeft" || e.code === "ArrowRight")) {
+      const i = MODES.indexOf(app.mode) + (e.code === "ArrowLeft" ? -1 : 1);
+      chooseMode(MODES[(i + MODES.length) % MODES.length]);
+    }
+    else if (e.code === "KeyR" && !e.repeat && app.state.status === "over") tryRevive();
+    else if (e.code === "KeyP" && !e.repeat) togglePause();
+    else if (e.code === "Escape" && !e.repeat) {
+      if (!app.settingsOpen) G.pauseGame(app.state);
+      app.settingsOpen = !app.settingsOpen;
+      renderSettings();
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (jumpKeys.includes(e.code)) releaseJump();
+    else if (duckKeys.includes(e.code)) duck(false);
+  });
+}
+
+/* =========================== 8. GAME LOOP =========================== */
+function startLoop() {
+  const canvas = $("game");
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = G.GAME_WIDTH * dpr;
+  canvas.height = G.GAME_HEIGHT * dpr;
+
+  const css = getComputedStyle(canvas);
+  const v = (name) => css.getPropertyValue(name).trim();
+  const day = { sky: parseOklch(v("--game-sky")), ink: parseOklch(v("--game-ink")), cloud: parseOklch(v("--game-cloud")) };
+  const dark = { sky: parseOklch(v("--game-night-sky")), ink: parseOklch(v("--game-night-ink")), cloud: parseOklch(v("--game-night-cloud")) };
+  const palette = {
+    sky: v("--game-sky"), ink: v("--game-ink"), cloud: v("--game-cloud"), sun: v("--game-sun"), moon: v("--game-moon"),
+    star: v("--game-star"), flash: v("--game-heart"), gem: v("--game-gem"), gemShine: v("--game-gem-shine"),
+    donut: v("--game-donut"), donutIcing: v("--game-donut-icing"), donutSprinkle: v("--game-donut-sprinkle"),
+  };
+  sweatColor = v("--caseoh-sweat");
+  noteColors = [1, 2, 3, 4, 5].map((i) => v(`--note-${i}`));
+  bubblePaint = { bg: v("--game-bubble"), ink: v("--game-bubble-ink") };
+  jobPaint = { paper: v("--job-paper"), line: v("--job-line"), ink: v("--job-ink"), stamp: v("--job-stamp"), board: v("--job-board"), clip: v("--job-clip") };
+  tacoPaint = {
+    shell: v("--taco-shell"), lettuce: v("--taco-lettuce"), tomato: v("--taco-tomato"),
+    bun: v("--hotdog-bun"), sausage: v("--hotdog-sausage"), mustard: v("--hotdog-mustard"),
+    console: v("--console-case"), screen: v("--console-screen"), guitar: v("--guitar-body"), neck: v("--guitar-neck"),
+    mug: v("--mug"), coffee: v("--coffee"), steam: v("--steam"),
+  };
+  const skinPaints = {};
+  for (const sk of K.SKINS) {
+    skinPaints[sk.id] = {
+      body: sk.id === K.DEFAULT_SKIN || sk.cactus ? null : v(`--skin-${sk.id}`),
+      accent: v(`--skin-${sk.id}-accent`),
+      accessory: sk.accessory, noFeet: sk.noFeet, wings: sk.wings, belly: sk.belly, cactus: sk.cactus,
+      wing: sk.wings ? v(`--skin-${sk.id}-wing`) : undefined,
+      rainbow: sk.rainbow ? [1, 2, 3, 4, 5, 6].map((i) => v(`--skin-${sk.id}-${i}`)) : undefined,
+      rgb: sk.rgb ? [1, 2, 3, 4].map((i) => v(`--skin-${sk.id}-${i}`)) : undefined,
+      holds: sk.holds, robe: sk.robe ? v(`--skin-${sk.id}-robe`) : undefined, jobApps: sk.jobApps,
+    };
+  }
+
+  let night = 0, paletteNight = 0, nightShown = false;
+  const applyNight = () => {
+    palette.sky = mixOklch(day.sky, dark.sky, night);
+    palette.ink = mixOklch(day.ink, dark.ink, night);
+    palette.cloud = mixOklch(day.cloud, dark.cloud, night);
+    paletteNight = night;
+  };
+  const clouds = [{ x: 110, y: 34 }, { x: 330, y: 62 }, { x: 470, y: 22 }];
+  const blast = { core: v("--game-blast-core"), fire: v("--game-blast-fire"), hot: v("--game-blast-hot"), smoke: v("--game-blast-smoke") };
+
+  let last = performance.now();
+  let prevState = app.state, prevLives = prevState.lives, prevStatus = prevState.status;
+  let lastScore = -1, lastHundred = 0, prevCollected = prevState.gemsCollected, shakeUntil = 0;
+  let prevRebirths = prevState.rebirths, rebornUntil = 0, prevDonuts = prevState.donutsCollected;
+  let prevSlams = prevState.slams, prevShields = prevState.shieldsUsed, quakeUntil = 0, unlockedUntil = 0;
+  let particles = [], puffs = [];
+
+  const explode = (x, y, big, now) => {
+    puffs.push({ x, y, born: now, life: big ? 420 : 360, radius: big ? 26 : 18 });
+    const colors = [blast.core, blast.fire, blast.fire, blast.hot, blast.hot, blast.smoke];
+    for (let i = 0; i < (big ? 22 : 14); i++) {
+      const a = Math.random() * Math.PI, sp = 80 + Math.random() * (big ? 260 : 200);
+      particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp + 60, born: now, life: 450 + Math.random() * 450,
+        color: colors[Math.floor(Math.random() * colors.length)], size: Math.random() < 0.3 ? 4 : 2 });
+    }
+  };
+  /** confetti in music-note colours (Musician shield / chord blast hits) */
+  const noteBurst = (x, y, now) => {
+    for (let i = 0; i < 14; i++) {
+      const a = Math.random() * Math.PI, sp = 80 + Math.random() * 180;
+      particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp + 60, born: now, life: 400 + Math.random() * 400,
+        color: noteColors[i % Math.max(1, noteColors.length)] || blast.core, size: Math.random() < 0.3 ? 4 : 2 });
+    }
+  };
+  const banner = (text, color, until, now) => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalAlpha = Math.min(1, (until - now) / 400);
+    ctx.fillStyle = color;
+    ctx.font = '12px "Press Start 2P", monospace';
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(text, G.GAME_WIDTH / 2, 64);
+    ctx.textAlign = "start"; ctx.globalAlpha = 1;
+  };
+
+  const frameFn = (now) => {
+    const dt = now - last;
+    last = now;
+    const s = app.state;
+    if (s !== prevState) {
+      prevState = s; prevLives = s.lives; lastHundred = 0; prevCollected = s.gemsCollected;
+      prevRebirths = s.rebirths; rebornUntil = 0; prevDonuts = s.donutsCollected; prevSlams = s.slams;
+      prevShields = s.shieldsUsed; quakeUntil = 0; particles = []; puffs = []; night = 0;
+    }
+    const eq = app.wardrobe.equipped;
+    s.maxAirJumps = G.airJumpsFor(s.difficulty, K.airJumps(eq));
+    s.invincibleMs = K.invincibleDuration(eq);
+    s.ghostAtNight = K.hasGhostNightPowers(eq);
+    s.scale = K.sizeScale(eq);
+    s.sleepsAtNight = K.sleepsAtNight(eq);
+    s.reverseRoles = K.reverseRoles(eq);
+    s.bellySlam = K.hasBellySlam(eq);
+    s.jumpPower = K.jumpPower(eq);
+    s.speedCapScore = K.hasBellySlam(eq) ? G.CASEOH_MAX_SPEED_SCORE : G.MAX_SPEED_SCORE;
+    s.donutsActive = !app.wardrobe.owned.includes("caseoh");
+    s.glitchDash = K.hasGlitchDash(eq);
+    s.chordBlast = K.hasChordBlast(eq);
+    s.ghostInterview = K.hasGhostInterview(eq);
+    G.step(s, dt);
+
+    // day / night fade
+    const target = G.isNight(s) ? 1 : 0;
+    if (night !== target) {
+      const delta = Math.min(dt, 50) / NIGHT_FADE_MS;
+      night = target > night ? Math.min(1, night + delta) : Math.max(0, night - delta);
+    }
+    if (night !== paletteNight) applyNight();
+    if (night > 0.5 !== nightShown) {
+      nightShown = night > 0.5;
+      if (nightShown) $("frame").setAttribute("data-night", ""); else $("frame").removeAttribute("data-night");
+    }
+    const snd = app.sound;
+
+    if (s.status === "running") {
+      const cdx = s.speed * 0.18 * (Math.min(dt, 50) / 1000);
+      for (const c of clouds) {
+        c.x -= cdx;
+        if (c.x < -40) { c.x = G.GAME_WIDTH + Math.random() * 120; c.y = 16 + Math.random() * 60; }
+      }
+    }
+
+    if (s.gemsCollected > prevCollected) {
+      app.gems += (s.gemsCollected - prevCollected) * K.gemMultiplier(eq);
+      prevCollected = s.gemsCollected;
+      saveProgress(); renderHud();
+      snd.gem();
+    }
+    if (s.donutsCollected > prevDonuts) {
+      const r = K.addDonuts(app.wardrobe, app.donuts, s.donutsCollected - prevDonuts);
+      prevDonuts = s.donutsCollected;
+      app.donuts = r.donuts;
+      if (r.unlocked) {
+        // 100 donuts: CaseOh joins the wardrobe
+        app.wardrobe = r.wardrobe;
+        s.donuts = [];
+        unlockedUntil = now + 2500;
+        snd.vault();
+      } else snd.donut();
+      saveProgress(); renderHud();
+    }
+    if (s.slams > prevSlams) {
+      prevSlams = s.slams;
+      quakeUntil = now + 380;
+      snd.slam();
+      s.lastBlasts.forEach((b, i) => explode(b.x, b.y, i === 0, now));
+    }
+    if (s.shieldsUsed > prevShields) {
+      prevShields = s.shieldsUsed;
+      snd.shield();
+      noteBurst(G.DINO_X + 20, 20, now);
+    }
+    for (const hit of s.lastWaveHits) noteBurst(hit.x, hit.y, now);
+
+    if (s.lives < prevLives) { shakeUntil = now + 240; snd.hit(); }
+    if (s.rebirths > prevRebirths) {
+      prevRebirths = s.rebirths; rebornUntil = now + 1800; shakeUntil = now + 240; snd.revive();
+    }
+    if (s.lives !== prevLives) { prevLives = s.lives; setLives(s.lives); }
+
+    const hundred = Math.floor(s.score / 100);
+    if (hundred > lastHundred) { lastHundred = hundred; snd.point(); }
+
+    if (s.status !== prevStatus) {
+      prevStatus = s.status;
+      app.status = s.status;
+      if (s.status === "running") snd.startMusic(); else snd.stopMusic();
+      if (s.status === "over") {
+        snd.gameOver();
+        app.overAt = now;
+        app.finalScore = Math.floor(s.score);
+        if (app.finalScore > app.bests[s.difficulty]) { app.bests[s.difficulty] = app.finalScore; saveProgress(); renderHud(); }
+      }
+      renderOverlay();
+      if (app.settingsOpen) renderSettings();
+    }
+
+    const sc = Math.floor(s.score);
+    if (sc !== lastScore) { lastScore = sc; $("score").textContent = pad(sc); }
+
+    render(ctx, s, palette, clouds, dpr, now < shakeUntil, night, now, skinPaints[eq], skinPaints, now < quakeUntil);
+
+    // explosions and confetti drift with the ground
+    if (particles.length || puffs.length) {
+      const stepSec = Math.min(dt, 50) / 1000;
+      const drift = s.status === "running" ? s.speed * stepSec : 0;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      puffs = puffs.filter((f) => now - f.born < f.life);
+      for (const f of puffs) {
+        f.x -= drift;
+        const t = (now - f.born) / f.life;
+        const r = Math.max(2, Math.round((4 + f.radius * Math.sqrt(t)) / 2) * 2);
+        const cy = G.GROUND_Y - f.y - r * 0.5;
+        ctx.globalAlpha = 1 - t;
+        ctx.fillStyle = t < 0.4 ? blast.fire : blast.smoke;
+        drawPixelCircle(ctx, f.x, cy, r, 2);
+        ctx.fillStyle = t < 0.25 ? blast.core : blast.hot;
+        drawPixelCircle(ctx, f.x, cy, Math.round((r * 0.55) / 2) * 2, 2);
+      }
+      particles = particles.filter((q) => now - q.born < q.life);
+      for (const q of particles) {
+        if (s.status === "running") {
+          q.vy -= 700 * stepSec;
+          q.x += q.vx * stepSec - drift;
+          q.y = Math.max(0, q.y + q.vy * stepSec);
+        }
+        ctx.globalAlpha = 1 - (now - q.born) / q.life;
+        ctx.fillStyle = q.color;
+        ctx.fillRect(Math.round(q.x), Math.round(G.GROUND_Y - q.y - q.size), q.size, q.size);
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (now < unlockedUntil) banner("CASEOH UNLOCKED!", palette.donutIcing, unlockedUntil, now);
+    if (now < rebornUntil) banner("REBORN!", skinPaints.phoenix.accent, rebornUntil, now);
+
+    requestAnimationFrame(frameFn);
+  };
+  requestAnimationFrame(frameFn);
+}
+
+/* =========================== START ================================== */
+loadProgress();
+app.state = newGame(app.mode);
+app.lives = app.state.lives;
+app.sound.setMusicEnabled(app.music);
+app.sound.setSfxEnabled(app.sfx);
+applySkinAudio();
+wireInput();
+renderHud();
+renderOverlay();
+startLoop();
+</script>
+</body>
+</html>
