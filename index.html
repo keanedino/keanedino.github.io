@@ -219,6 +219,18 @@ footer.keys { margin-top: 2rem; display: flex; gap: 2rem; font-size: .75rem; col
 .pixel-switch.on { background: var(--primary); color: var(--primary-foreground); }
 .settings-panel .btn-pixel { margin-top: 1rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem; }
 .settings-panel .tip { margin: .75rem 0 0; font-size: 11px; color: var(--muted-foreground); }
+.settings-panel { max-height: calc(100vh - 2rem); overflow-y: auto; }
+.save-box { margin-top: 1rem; padding-top: .75rem; border-top: 2px dashed var(--muted-foreground); }
+.save-title { font-size: .65rem; margin: 0; }
+.save-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .6rem; }
+.settings-panel .save-btn { margin-top: 0; font-size: 8px; padding: .55rem .25rem; text-align: center; box-shadow: 3px 3px 0 0 var(--foreground); }
+.settings-panel label.save-btn { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.save-code {
+  width: 100%; margin: .6rem 0 .5rem; resize: vertical; font-family: var(--font-mono); font-size: 10px;
+  border: 2px solid var(--foreground); background: var(--background); color: var(--foreground); padding: .35rem; word-break: break-all;
+}
+.save-msg { margin: .5rem 0 0; font-size: 11px; }
+.save-reset { display: block; margin-top: .75rem; font-size: 7px; color: var(--muted-foreground); }
 
 /* ================= GAME FRAME ================= */
 .game-frame {
@@ -1475,17 +1487,60 @@ const MODE_INFO = {
   challenge: { short: "CHALLENGE", label: "CHALLENGE MODE", hint: "Collect gems" },
   ai: { short: "AI", label: "AI MODE", hint: "Voice control" },
 };
-const KEY = {
+/* ---------------------------------------------------------------------
+   SAVING (no login needed)
+   Everything about a player lives in ONE record in the browser's
+   localStorage: gems, donuts, skins, high scores, mode, settings and
+   voice setup. A run in progress is saved separately so closing the tab
+   or refreshing mid-run brings you back to it, paused.
+   A "save code" (or save file) moves progress to another device.
+   --------------------------------------------------------------------- */
+const SAVE_KEY = "dino-dash-save";   // player progress
+const RUN_KEY = "dino-dash-run";     // the run in progress, if any
+const SAVE_VERSION = 1;
+const CODE_PREFIX = "DINO1-";
+// keys used by older versions of this game, read once and migrated
+const OLD_KEY = {
   best: (m) => "dino-dash-best-" + m, mode: "dino-dash-mode", gems: "dino-dash-gems", donuts: "dino-dash-donuts",
   settings: "dino-dash-settings", skins: "dino-dash-skins", voiceMap: "dino-voice-mapping", voiceModel: "dino-dash-voice-model",
 };
-// localStorage can throw (private mode etc.), so every read/write is wrapped
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
-  json(k, fallback) { try { return JSON.parse(localStorage.getItem(k) || "null") ?? fallback; } catch { return fallback; } },
-};
+
+// localStorage can throw (private mode, storage full, blocked cookies).
+// If it does, keep the save in memory so the game still works this visit.
+const store = (() => {
+  const memory = new Map();
+  let ok = true;
+  try { const t = "__dino_test__"; localStorage.setItem(t, "1"); localStorage.removeItem(t); } catch { ok = false; }
+  return {
+    get ok() { return ok; },
+    get(k) { if (!ok) return memory.get(k) ?? null; try { return localStorage.getItem(k); } catch { return memory.get(k) ?? null; } },
+    set(k, v) {
+      memory.set(k, v);
+      if (!ok) return false;
+      try { localStorage.setItem(k, v); return true; } catch { return false; }
+    },
+    remove(k) { memory.delete(k); try { localStorage.removeItem(k); } catch { /* ignore */ } },
+    json(k, fallback) { try { return JSON.parse(this.get(k) || "null") ?? fallback; } catch { return fallback; } },
+  };
+})();
 const wholeNumber = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; };
+
+/** Ask the browser not to wipe our save when the disk gets full (quietly; no popup in most browsers). */
+let persistAsked = false;
+function askPersistentStorage() {
+  if (persistAsked) return;
+  persistAsked = true;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch { /* ignore */ }
+}
+
+/** Short checksum so a mistyped save code is caught instead of loading garbage. */
+function checksum(text) {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+  return h.toString(36).toUpperCase().padStart(7, "0").slice(-7);
+}
+const toBase64 = (str) => btoa(unescape(encodeURIComponent(str)));
+const fromBase64 = (b64) => decodeURIComponent(escape(atob(b64)));
 
 // ---- icons ----
 const ICON = {
@@ -1566,6 +1621,7 @@ const app = {
   wardrobe: K.newWardrobe(),
   status: "ready", lives: 3, finalScore: 0, overAt: 0,
   settingsOpen: false, shopOpen: false, isNight: false,
+  lastSaveOk: true, saveUi: { msg: null, err: false, loadOpen: false, showCode: null, eraseArmed: false, eraseTimer: 0 },
   music: true, sfx: true,
   // AI mode
   aiSetupOpen: false, modelUrl: V.DEFAULT_MODEL_URL, voiceMapping: { ...V.DEFAULT_VOICE_MAPPING },
@@ -1587,26 +1643,127 @@ function newGame(m) {
   return g;
 }
 
+// ---- player progress ----
+/** Everything worth keeping, as a plain object. */
+function progressSnapshot() {
+  return {
+    v: SAVE_VERSION, savedAt: Date.now(),
+    gems: app.gems, donuts: app.donuts, wardrobe: app.wardrobe, bests: { ...app.bests },
+    mode: app.mode, music: app.music, sfx: app.sfx,
+    modelUrl: app.modelUrl.trim() || V.DEFAULT_MODEL_URL, voiceMapping: app.voiceMapping,
+  };
+}
+/** Copy a saved object into the app, checking every field (saves can be old, edited or broken). */
+function applyProgress(d) {
+  if (!d || typeof d !== "object") return false;
+  app.gems = wholeNumber(d.gems);
+  app.donuts = wholeNumber(d.donuts);
+  app.wardrobe = K.parseWardrobe(d.wardrobe);
+  for (const m of MODES) app.bests[m] = wholeNumber(d.bests && d.bests[m]);
+  if (MODES.includes(d.mode)) app.mode = d.mode;
+  if (typeof d.music === "boolean") app.music = d.music;
+  if (typeof d.sfx === "boolean") app.sfx = d.sfx;
+  app.modelUrl = typeof d.modelUrl === "string" && d.modelUrl.trim() ? d.modelUrl : V.DEFAULT_MODEL_URL;
+  app.voiceMapping = V.cleanMapping(d.voiceMapping);
+  return true;
+}
+/** Older versions stored each value under its own key — gather them into one record. */
+function readOldSave() {
+  const any = Object.values(OLD_KEY).some((k) => typeof k === "string" && store.get(k) !== null) || MODES.some((m) => store.get(OLD_KEY.best(m)) !== null);
+  if (!any) return null;
+  const st = store.json(OLD_KEY.settings, {});
+  const bests = {};
+  for (const m of MODES) bests[m] = store.get(OLD_KEY.best(m));
+  return {
+    gems: store.get(OLD_KEY.gems), donuts: store.get(OLD_KEY.donuts), wardrobe: store.json(OLD_KEY.skins, null), bests,
+    mode: store.get(OLD_KEY.mode), music: st.music, sfx: st.sfx,
+    modelUrl: store.get(OLD_KEY.voiceModel), voiceMapping: store.json(OLD_KEY.voiceMap, null),
+  };
+}
 function loadProgress() {
-  app.gems = wholeNumber(store.get(KEY.gems));
-  app.donuts = wholeNumber(store.get(KEY.donuts));
-  app.wardrobe = K.parseWardrobe(store.json(KEY.skins, null));
-  for (const m of MODES) app.bests[m] = wholeNumber(store.get(KEY.best(m)));
-  const savedMode = store.get(KEY.mode);
-  if (MODES.includes(savedMode)) app.mode = savedMode;
-  const st = store.json(KEY.settings, {});
-  if (typeof st.music === "boolean") app.music = st.music;
-  if (typeof st.sfx === "boolean") app.sfx = st.sfx;
-  app.modelUrl = store.get(KEY.voiceModel) || V.DEFAULT_MODEL_URL;
-  app.voiceMapping = V.cleanMapping(store.json(KEY.voiceMap, null));
+  const saved = store.json(SAVE_KEY, null);
+  if (saved) applyProgress(saved);
+  else {
+    const old = readOldSave();
+    if (old) { applyProgress(old); saveProgress(); }   // migrate once
+  }
 }
 function saveProgress() {
-  store.set(KEY.gems, String(app.gems));
-  store.set(KEY.donuts, String(app.donuts));
-  store.set(KEY.skins, JSON.stringify(app.wardrobe));
-  for (const m of MODES) store.set(KEY.best(m), String(app.bests[m]));
+  app.lastSaveOk = store.set(SAVE_KEY, JSON.stringify(progressSnapshot()));
 }
-const saveSettings = () => store.set(KEY.settings, JSON.stringify({ music: app.music, sfx: app.sfx }));
+const saveSettings = saveProgress;
+
+// ---- save codes: move progress to another device without an account ----
+function makeSaveCode() {
+  const body = toBase64(JSON.stringify(progressSnapshot()));
+  return CODE_PREFIX + checksum(body) + "-" + body;
+}
+/** Returns the progress object, or throws an Error with a friendly message. */
+function readSaveCode(raw) {
+  const text = String(raw || "").replace(/\s+/g, "");
+  if (!text.startsWith(CODE_PREFIX)) throw new Error("That isn't a Dino Dash save code (it should start with DINO1-).");
+  const rest = text.slice(CODE_PREFIX.length);
+  const dash = rest.indexOf("-");
+  const sum = rest.slice(0, dash), body = rest.slice(dash + 1);
+  if (dash < 0 || checksum(body) !== sum) throw new Error("This code is incomplete or has a typo. Copy the whole code and try again.");
+  let data;
+  try { data = JSON.parse(fromBase64(body)); } catch { throw new Error("This save code couldn't be read."); }
+  if (!data || typeof data !== "object" || data.v > SAVE_VERSION) throw new Error("This code is from a newer version of the game.");
+  return data;
+}
+/** Replace this device's progress with a loaded one. */
+function loadFromSave(data) {
+  if (app.state.status === "running" || app.state.status === "paused") clearRun();
+  applyProgress(data);
+  saveProgress();
+  app.sound.setMusicEnabled(app.music);
+  app.sound.setSfxEnabled(app.sfx);
+  applySkinAudio();
+  showModeSelect();
+  renderVoiceMeter();
+}
+function downloadSave() {
+  const blob = new Blob([makeSaveCode()], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "dino-dash-save.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function eraseProgress() {
+  store.remove(SAVE_KEY); clearRun();
+  for (const k of Object.values(OLD_KEY)) if (typeof k === "string") store.remove(k);
+  for (const m of MODES) store.remove(OLD_KEY.best(m));
+  app.gems = 0; app.donuts = 0; app.wardrobe = K.newWardrobe();
+  for (const m of MODES) app.bests[m] = 0;
+  saveProgress();
+  applySkinAudio();
+  showModeSelect();
+}
+
+// ---- the run in progress: survive a refresh or a closed tab ----
+let lastRunSave = 0;
+function saveRun() {
+  const s = app.state;
+  if (s.status !== "running" && s.status !== "paused") return;
+  store.set(RUN_KEY, JSON.stringify({ v: SAVE_VERSION, skin: app.wardrobe.equipped, savedAt: Date.now(), state: s }));
+  lastRunSave = performance.now();
+}
+function clearRun() { store.remove(RUN_KEY); }
+/** Rebuild a saved run, paused. Returns null if there's nothing usable. */
+function restoreRun() {
+  const r = store.json(RUN_KEY, null);
+  const st = r && r.state;
+  const ok = st && typeof st === "object" && MODES.includes(st.difficulty)
+    && (st.status === "running" || st.status === "paused") && wholeNumber(st.lives) > 0
+    && Number.isFinite(st.score) && Array.isArray(st.obstacles) && st.dino && typeof st.dino === "object"
+    && r.skin === app.wardrobe.equipped;   // a different skin changes the rules, so start fresh
+  if (!ok) { clearRun(); return null; }
+  const s = Object.assign(newGame(st.difficulty), st);
+  s.dino = { ...s.dino, jumpHeld: false, ducking: false };
+  s.status = "paused";
+  return s;
+}
 
 function applySkinAudio() {
   app.sound.setTempo(K.musicTempo(app.wardrobe.equipped));
@@ -1645,7 +1802,60 @@ function renderSettings() {
     <button type="button" class="settings-row" role="switch" aria-checked="${app.sfx}" data-act="sfx">
       <span class="lbl">${app.sfx ? ICON.volOn : ICON.volOff}SOUND FX</span><span class="pixel-switch ${app.sfx ? "on" : ""}">${app.sfx ? "ON" : "OFF"}</span></button>
     ${canPause ? `<button type="button" class="btn-pixel btn-pixel-primary" data-act="pause">${paused ? ICON.play : ICON.pause}${paused ? "RESUME" : "PAUSE"}</button>` : ""}
-    <p class="tip">Tip: press P to pause anytime.</p>`;
+    <p class="tip">Tip: press P to pause anytime.</p>
+    ${renderSaveSection()}`;
+}
+
+/** The SAVE part of the settings panel: status, save codes, save files, reset. */
+function renderSaveSection() {
+  const u = app.saveUi;
+  const where = store.ok
+    ? "Your progress saves automatically in this browser. No account needed."
+    : "This browser is blocking storage (private window?), so progress only lasts until you close the tab. Copy a save code to keep it.";
+  return `
+    <div class="save-box">
+      <p class="save-title display">SAVE</p>
+      <p class="tip" style="margin-top:.25rem">${where}</p>
+      <div class="save-grid">
+        <button type="button" class="btn-pixel save-btn" data-act="copyCode">COPY CODE</button>
+        <button type="button" class="btn-pixel save-btn" data-act="toggleLoad">${u.loadOpen ? "CANCEL" : "ENTER CODE"}</button>
+        <button type="button" class="btn-pixel save-btn" data-act="download">SAVE FILE</button>
+        <label class="btn-pixel save-btn">LOAD FILE<input type="file" accept=".txt,text/plain" id="saveFile" hidden /></label>
+      </div>
+      ${u.loadOpen ? `
+        <textarea id="saveCodeIn" class="save-code" rows="3" placeholder="Paste your DINO1-... code here" aria-label="Save code"></textarea>
+        <button type="button" class="btn-pixel btn-pixel-primary save-btn" style="width:100%" data-act="loadCode">LOAD THIS SAVE</button>
+        <p class="tip" style="margin-top:.4rem">Loading replaces the gems, skins and scores on this device.</p>` : ""}
+      ${u.showCode ? `<textarea class="save-code" rows="3" readonly aria-label="Your save code" id="saveCodeOut">${esc(u.showCode)}</textarea>` : ""}
+      ${u.msg ? `<p class="save-msg ${u.err ? "err" : ""}" role="status">${esc(u.msg)}</p>` : ""}
+      <button type="button" class="link-btn save-reset" data-act="erase">${u.eraseArmed ? "TAP AGAIN TO ERASE EVERYTHING" : "RESET PROGRESS"}</button>
+    </div>`;
+}
+function saveMessage(msg, err = false) { app.saveUi.msg = msg; app.saveUi.err = err; renderSettings(); }
+async function copySaveCode() {
+  const code = makeSaveCode();
+  app.saveUi.loadOpen = false;
+  try {
+    await navigator.clipboard.writeText(code);
+    app.saveUi.showCode = null;
+    saveMessage("Code copied! Paste it on your other device under ENTER CODE.");
+  } catch {
+    // clipboard blocked: show the code so it can be copied by hand
+    app.saveUi.showCode = code;
+    saveMessage("Select the code above and copy it.");
+    const out = $("saveCodeOut"); if (out) { out.focus(); out.select(); }
+  }
+}
+function loadSaveText(text) {
+  try {
+    const data = readSaveCode(text);
+    loadFromSave(data);
+    app.saveUi.loadOpen = false; app.saveUi.showCode = null;
+    const skins = app.wardrobe.owned.length;
+    saveMessage(`Loaded! ${app.gems} gems and ${skins} skin${skins === 1 ? "" : "s"}.`);
+  } catch (e) {
+    saveMessage(e.message || "That save couldn't be loaded.", true);
+  }
 }
 
 function renderVoiceMeter() {
@@ -1694,7 +1904,7 @@ function renderOverlay() {
     if (url) url.addEventListener("input", () => { app.modelUrl = url.value; });
     el.querySelectorAll("[data-map]").forEach((inp) => inp.addEventListener("input", () => {
       app.voiceMapping = { ...app.voiceMapping, [inp.dataset.map]: inp.value };
-      store.set(KEY.voiceMap, JSON.stringify(app.voiceMapping));
+      saveProgress();
     }));
   } else if (app.status === "ready") {
     el.innerHTML = `<div class="overlay">
@@ -1787,10 +1997,11 @@ function chooseMode(m) {
   if (m !== "ai") { app.aiSetupOpen = false; if (app.voiceStatus !== "off") stopVoice(); }
   app.mode = m;
   if (app.state.status === "ready") { app.state = newGame(m); app.lives = app.state.lives; }
-  store.set(KEY.mode, m);
+  saveProgress();
   renderHud(); renderOverlay(); renderVoiceMeter();
 }
 function showModeSelect() {
+  clearRun();
   app.state = newGame(app.mode);
   app.lives = app.state.lives;
   app.status = "ready";
@@ -1811,7 +2022,7 @@ function togglePause() {
   if (s.status === "running") G.pauseGame(s);
   else if (s.status === "paused") { G.resumeGame(s); closePanels(); }
 }
-function openSettings() { app.sound.unlock(); G.pauseGame(app.state); app.shopOpen = false; app.settingsOpen = true; renderVault(); renderSettings(); }
+function openSettings() { app.saveUi.msg = null; app.saveUi.showCode = null; app.saveUi.loadOpen = false; app.sound.unlock(); G.pauseGame(app.state); app.shopOpen = false; app.settingsOpen = true; renderVault(); renderSettings(); }
 function openShop() {
   app.sound.unlock(); app.sound.vault();
   G.pauseGame(app.state);
@@ -1846,6 +2057,7 @@ function airJumpsNow(s) { return G.airJumpsFor(s.difficulty, K.airJumps(app.ward
 function pressJump() {
   const snd = app.sound;
   snd.unlock();
+  askPersistentStorage();
   const s = app.state;
   if (s.status === "ready" && app.mode === "ai" && app.voiceStatus !== "listening") {
     // AI mode needs the voice model listening before the run starts
@@ -1888,7 +2100,7 @@ function stopVoice() {
 async function connectVoice() {
   const folder = V.normalizeModelUrl(app.modelUrl);
   if (!folder) { app.voiceError = "That doesn't look like a Teachable Machine link (it should start with https://)."; renderOverlay(); return; }
-  store.set(KEY.voiceModel, app.modelUrl.trim());
+  saveProgress();
   app.sound.unlock();
   app.voiceError = null;
   setVoice("loading");
@@ -1942,6 +2154,28 @@ function wireInput() {
     else if (act === "music") { app.sound.unlock(); app.music = !app.music; app.sound.setMusicEnabled(app.music); saveSettings(); renderSettings(); }
     else if (act === "sfx") { app.sound.unlock(); app.sfx = !app.sfx; app.sound.setSfxEnabled(app.sfx); saveSettings(); renderSettings(); }
     else if (act === "pause") { togglePause(); renderSettings(); }
+    else if (act === "copyCode") copySaveCode();
+    else if (act === "toggleLoad") { app.saveUi.loadOpen = !app.saveUi.loadOpen; app.saveUi.showCode = null; app.saveUi.msg = null; renderSettings(); if (app.saveUi.loadOpen) $("saveCodeIn").focus(); }
+    else if (act === "loadCode") loadSaveText($("saveCodeIn").value);
+    else if (act === "download") { downloadSave(); saveMessage("Save file downloaded."); }
+    else if (act === "erase") {
+      if (!app.saveUi.eraseArmed) {
+        app.saveUi.eraseArmed = true; renderSettings();
+        clearTimeout(app.saveUi.eraseTimer);
+        app.saveUi.eraseTimer = setTimeout(() => { app.saveUi.eraseArmed = false; renderSettings(); }, 3000);
+      } else {
+        clearTimeout(app.saveUi.eraseTimer);
+        app.saveUi.eraseArmed = false;
+        eraseProgress();
+        saveMessage("Progress erased. Fresh start!");
+      }
+    }
+  });
+  $("settings").addEventListener("change", (e) => {
+    if (e.target.id !== "saveFile" || !e.target.files || !e.target.files[0]) return;
+    const file = e.target.files[0];
+    if (file.size > 100000) return saveMessage("That file is too big to be a save.", true);
+    file.text().then(loadSaveText, () => saveMessage("Couldn't read that file.", true));
   });
 
   const frame = $("frame");
@@ -1982,7 +2216,7 @@ function wireInput() {
 
   const jumpKeys = ["Space", "ArrowUp", "KeyW"], duckKeys = ["ArrowDown", "KeyS"];
   window.addEventListener("keydown", (e) => {
-    if (e.target instanceof HTMLInputElement) return;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     if (app.shopOpen) { if (e.code === "Escape" && !e.repeat) closeShop(); return; }
     if (e.target instanceof HTMLElement && e.target.closest("button") && e.code === "Space") e.preventDefault();
     const ready = app.state.status === "ready";
@@ -2182,7 +2416,9 @@ function startLoop() {
       prevStatus = s.status;
       app.status = s.status;
       if (s.status === "running") snd.startMusic(); else snd.stopMusic();
+      if (s.status === "paused") saveRun();
       if (s.status === "over") {
+        clearRun();
         snd.gameOver();
         app.overAt = now;
         app.finalScore = Math.floor(s.score);
@@ -2192,6 +2428,7 @@ function startLoop() {
       if (app.settingsOpen) renderSettings();
     }
 
+    if (s.status === "running" && now - lastRunSave > 3000) saveRun();
     const sc = Math.floor(s.score);
     if (sc !== lastScore) { lastScore = sc; $("score").textContent = pad(sc); }
 
@@ -2237,8 +2474,27 @@ function startLoop() {
 
 /* =========================== START ================================== */
 loadProgress();
-app.state = newGame(app.mode);
+const resumed = restoreRun();
+if (resumed) { app.mode = resumed.difficulty; app.state = resumed; app.status = "paused"; }
+else app.state = newGame(app.mode);
 app.lives = app.state.lives;
+$("score").textContent = pad(app.state.score);
+
+// save the moment the player leaves (tab closed, app switched, phone locked)
+const saveNow = () => { saveRun(); saveProgress(); };
+window.addEventListener("pagehide", saveNow);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "hidden") return;
+  G.pauseGame(app.state);   // don't keep running in a hidden tab
+  saveNow();
+});
+// another tab changed the save (e.g. bought a skin): pick it up here
+window.addEventListener("storage", (e) => {
+  if (e.key !== SAVE_KEY || !e.newValue) return;
+  try { applyProgress(JSON.parse(e.newValue)); } catch { return; }
+  applySkinAudio(); renderHud(); renderVault();
+  if (app.state.status === "ready") { app.state = newGame(app.mode); app.lives = app.state.lives; renderHud(); renderOverlay(); }
+});
 app.sound.setMusicEnabled(app.music);
 app.sound.setSfxEnabled(app.sfx);
 applySkinAudio();
